@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.2.0";
+const CARD_VERSION = "0.3.0";
 
 const DEFAULT_COLORS = {
   color_home: "#7FD1AE",
@@ -12,33 +12,36 @@ const DEFAULT_COLORS = {
   color_night: "#A99BFF",
   color_off: "#E0795B",
   color_alarm: "#E5484D",
+  color_gold: "#E8B04B",
 };
 
 const TEXTS = {
   de: {
-    mode: "Modus",
+    title: "Sicherheit",
     home: "Home", away: "Abwesend", night: "Nacht", off: "Aus",
-    armed: "scharf", disarmed: "unscharf", home_sub: "Kameras aktiv, keine Sensorüberwachung",
-    arming: "wird scharf in", pending: "Alarm in", seconds: "s",
-    triggered: "ALARM", triggered_by: "Ausgelöst durch",
-    cancel: "Abbrechen", alarm_off: "Alarm aus",
-    pause: "Pause", pause_for: "Pause ({m} Min)", pause_end: "Pause beenden", paused: "Pause · noch",
-    open: "Offen", all_sensors: "Alle Sensoren", closed: "zu", is_open: "offen", unavailable: "nicht erreichbar",
+    armed: "scharf", disarmed: "unscharf", alarm: "ALARM", pending_pill: "Eintritt", arming_pill: "schaltet scharf",
+    alarm_title: "Alarm!", sensors_armed: "{n} Sensoren scharf", cams_active: "Kameras aktiv", all_off: "Überwachung aus",
+    arming: "Scharf in {s} s", pending: "Alarm in {s} s", triggered_by: "{n} ausgelöst", paused: "Pause · noch {t}",
+    tap_home: "Tippen: zurück auf Home", tap_ack: "Tippen zum Quittieren", tap_cancel: "Tippen zum Abbrechen",
+    pause_for: "Pause {m} Min", pause_end: "Pause beenden",
+    open: "Offen", all_closed: "Alles geschlossen", n_open: "{n} offen",
+    all_sensors: "Alle Sensoren", closed: "zu", is_open: "offen", unavailable: "nicht erreichbar",
     watched_away: "Abwesend", watched_night: "Nacht",
-    code: "Code", ok: "OK", back: "Zurück", code_needed: "Bitte Code eingeben",
+    ok: "OK", back: "Zurück", code_needed: "Bitte Code eingeben",
     no_entity: "Entität nicht gefunden",
   },
   en: {
-    mode: "Mode",
+    title: "Security",
     home: "Home", away: "Away", night: "Night", off: "Off",
-    armed: "armed", disarmed: "disarmed", home_sub: "Cameras active, no sensor monitoring",
-    arming: "arming in", pending: "Alarm in", seconds: "s",
-    triggered: "ALARM", triggered_by: "Triggered by",
-    cancel: "Cancel", alarm_off: "Alarm off",
-    pause: "Pause", pause_for: "Pause ({m} min)", pause_end: "End pause", paused: "Paused · ",
-    open: "Open", all_sensors: "All sensors", closed: "closed", is_open: "open", unavailable: "unavailable",
+    armed: "armed", disarmed: "disarmed", alarm: "ALARM", pending_pill: "entry", arming_pill: "arming",
+    alarm_title: "Alarm!", sensors_armed: "{n} sensors armed", cams_active: "Cameras active", all_off: "Monitoring off",
+    arming: "Armed in {s} s", pending: "Alarm in {s} s", triggered_by: "{n} triggered", paused: "Paused · {t} left",
+    tap_home: "Tap: back to Home", tap_ack: "Tap to acknowledge", tap_cancel: "Tap to cancel",
+    pause_for: "Pause {m} min", pause_end: "End pause",
+    open: "Open", all_closed: "All closed", n_open: "{n} open",
+    all_sensors: "All sensors", closed: "closed", is_open: "open", unavailable: "unavailable",
     watched_away: "Away", watched_night: "Night",
-    code: "Code", ok: "OK", back: "Back", code_needed: "Please enter code",
+    ok: "OK", back: "Back", code_needed: "Please enter code",
     no_entity: "Entity not found",
   },
 };
@@ -50,12 +53,21 @@ const MODE_OF_STATE = {
   disarmed: "off",
 };
 
+// Kleine Symbole in der Modusleiste
 const ICONS = {
   home: "mdi:home-variant",
   away: "mdi:shield-lock",
   night: "mdi:moon-waning-crescent",
+  off: "mdi:power",
+};
+
+// Großes Symbol im Knopf
+const BIG_ICONS = {
+  home: "mdi:shield-home",
+  away: "mdi:shield-lock",
+  night: "mdi:shield-moon",
   off: "mdi:shield-off-outline",
-  alarm: "mdi:alarm-light",
+  alarm: "mdi:bell-ring",
 };
 
 const SERVICE_OF_MODE = {
@@ -87,7 +99,7 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._config = {};
     this._hass = null;
     this._timer = null;
-    this._pendingAction = null; // wartet auf Code: {service, domain, data}
+    this._pendingAction = null; // wartet auf Code
     this._codeValue = "";
     this._error = "";
     this._showAll = false;
@@ -115,19 +127,21 @@ class DingoAlarmpanelCard extends HTMLElement {
             { name: "color_night", selector: { text: {} } },
             { name: "color_off", selector: { text: {} } },
             { name: "color_alarm", selector: { text: {} } },
+            { name: "color_gold", selector: { text: {} } },
           ],
         },
       ],
       computeLabel: (s) =>
         ({
           entity: "Alarmpanel",
-          name: "Name (optional)",
+          name: "Überschrift (Standard: Sicherheit) / Title",
           show_all_sensors: "Liste aller Sensoren anzeigen / Show all sensors",
           color_home: "Farbe Home (#7FD1AE)",
           color_away: "Farbe Abwesend (#7FB8E6)",
           color_night: "Farbe Nacht (#A99BFF)",
           color_off: "Farbe Aus (#E0795B)",
           color_alarm: "Farbe Alarm (#E5484D)",
+          color_gold: "Akzent / Accent (#E8B04B)",
         }[s.name] ?? s.name),
     };
   }
@@ -150,7 +164,7 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 5;
+    return 6;
   }
 
   getGridOptions() {
@@ -167,9 +181,11 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 
   // ------------------------------------------------------------------ Hilfen
-  _t(key) {
+  _t(key, vars = {}) {
     const lang = (this._hass?.locale?.language || this._hass?.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
-    return TEXTS[lang][key] ?? TEXTS.en[key] ?? key;
+    let txt = TEXTS[lang][key] ?? TEXTS.en[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) txt = txt.replace(`{${k}}`, v);
+    return txt;
   }
 
   _color(mode) {
@@ -203,7 +219,6 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 
   async _run(action, code) {
-    const st = this._hass.states[this._config.entity];
     const domain = ["pause", "resume", "cancel"].includes(action) ? "dingo_alarmpanel" : "alarm_control_panel";
     const data = { entity_id: this._config.entity };
     if (code) data.code = code;
@@ -232,6 +247,14 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._run(action);
   }
 
+  // Was der große Knopf gerade tut (null = nichts)
+  _bigAction(state) {
+    if (state === "arming") return { action: "cancel", hint: "tap_cancel" };
+    if (state === "triggered") return { action: "alarm_arm_home", hint: "tap_ack" };
+    if (["pending", "armed_away", "armed_night"].includes(state)) return { action: "alarm_arm_home", hint: "tap_home" };
+    return null;
+  }
+
   // ----------------------------------------------------------------- Anzeige
   _render() {
     if (!this._hass) return;
@@ -249,63 +272,59 @@ class DingoAlarmpanelCard extends HTMLElement {
     const arming = state === "arming";
     const countdown = secondsUntil(a.countdown_until);
     const pauseLeft = a.paused ? secondsUntil(a.pause_until) : 0;
+    const sensors = Array.isArray(a.sensor_list) ? a.sensor_list : [];
 
     const shownMode = arming ? targetMode : baseMode;
     const accent = triggered || pending ? this._color("alarm") : this._color(shownMode);
+    const gold = this._color("gold");
 
-    // Kopfzeile
-    let title = this._t(shownMode);
-    let sub = "";
-    if (triggered) {
-      title = this._t("triggered");
-      sub = `${this._t("triggered_by")}: ${a.trigger_source || "–"}`;
-    } else if (pending) {
-      sub = `${this._t("pending")} ${countdown} ${this._t("seconds")} · ${a.trigger_source || ""}`;
-    } else if (arming) {
-      sub = `${this._t("arming")} ${countdown} ${this._t("seconds")}`;
-    } else if (a.paused) {
-      sub = `${this._t("paused")} ${mmss(pauseLeft)}`;
-    } else if (shownMode === "home") {
-      sub = this._t("home_sub");
-    } else if (shownMode === "off") {
-      sub = this._t("disarmed");
-    } else {
-      sub = this._t("armed");
-    }
-    const icon = triggered || pending ? ICONS.alarm : ICONS[shownMode];
+    // Pill oben rechts
+    let pill = ["away", "night"].includes(shownMode) ? this._t("armed") : this._t("disarmed");
+    if (triggered) pill = this._t("alarm");
+    else if (pending) pill = this._t("pending_pill");
+    else if (arming) pill = this._t("arming_pill");
+    else if (shownMode === "home") pill = this._t("home");
 
-    // Countdown-Block
-    const countdownBlock =
+    // Modusname und goldene Zeile
+    const modeName = triggered ? this._t("alarm_title") : this._t(shownMode);
+    let line;
+    if (triggered) line = this._t("triggered_by", { n: a.trigger_source || "–" });
+    else if (pending) line = this._t("pending", { s: countdown });
+    else if (arming) line = this._t("arming", { s: countdown });
+    else if (a.paused) line = this._t("paused", { t: mmss(pauseLeft) });
+    else if (shownMode === "away" || shownMode === "night") {
+      const n = sensors.filter((s) => (shownMode === "away" ? s.away : s.night)).length;
+      line = this._t("sensors_armed", { n });
+    } else if (shownMode === "home") line = this._t("cams_active");
+    else line = this._t("all_off");
+
+    // Großer Knopf
+    const big = this._bigAction(state);
+    const bigInner =
       arming || pending
-        ? `<div class="countdown" style="--c:${accent}">
-             <div class="big">${countdown}<span>${esc(this._t("seconds"))}</span></div>
-             <button class="action" data-action="cancel">${esc(this._t("cancel"))}</button>
-           </div>`
-        : "";
+        ? `<div class="num">${countdown}</div>`
+        : `<ha-icon icon="${triggered ? BIG_ICONS.alarm : BIG_ICONS[shownMode]}"></ha-icon>`;
+    const bigBtn = `<button class="big ${big ? "" : "idle"}" ${big ? `data-action="${big.action}"` : "disabled"}>${bigInner}</button>`;
+    const hint = big ? `<div class="hint">${esc(this._t(big.hint))}</div>` : "";
 
-    // Alarm-Block
-    const alarmBlock = triggered
-      ? `<button class="action alarm" data-action="alarm_disarm">${esc(this._t("alarm_off"))}</button>`
-      : "";
-
-    // Modus-Tasten
-    const modes = ["home", "away", "night", "off"];
-    const buttons = modes
+    // Modusleiste
+    const segs = ["home", "away", "night", "off"]
       .map((m) => {
         const active = !triggered && !pending && (arming ? m === targetMode : m === baseMode);
-        const c = this._color(m);
-        return `<button class="mode ${active ? "active" : ""}" style="--c:${c}" data-action="${SERVICE_OF_MODE[m]}">
+        return `<button class="seg ${active ? "active" : ""}" style="--c:${this._color(m)}" data-action="${SERVICE_OF_MODE[m]}" title="${esc(this._t(m))}">
                   <ha-icon icon="${ICONS[m]}"></ha-icon><span>${esc(this._t(m))}</span>
                 </button>`;
       })
       .join("");
 
-    // Pause
+    // Fußzeile: offen-Status und Pause
+    const open = a.open_sensors || [];
+    const openTxt = open.length ? this._t("n_open", { n: open.length }) : this._t("all_closed");
     const canPause = ["armed_away", "armed_night"].includes(state);
     const pauseBtn = canPause
       ? a.paused
-        ? `<button class="action wide" data-action="resume"><ha-icon icon="mdi:play"></ha-icon>${esc(this._t("pause_end"))}</button>`
-        : `<button class="action wide" data-action="pause"><ha-icon icon="mdi:pause"></ha-icon>${esc(this._t("pause_for").replace("{m}", a.pause_minutes ?? 10))}</button>`
+        ? `<button class="pill-btn" data-action="resume"><ha-icon icon="mdi:play"></ha-icon>${esc(this._t("pause_end"))}</button>`
+        : `<button class="pill-btn" data-action="pause"><ha-icon icon="mdi:pause"></ha-icon>${esc(this._t("pause_for", { m: a.pause_minutes ?? 10 }))}</button>`
       : "";
 
     // Code-Eingabe
@@ -321,18 +340,15 @@ class DingoAlarmpanelCard extends HTMLElement {
     const msg = this._error || (triggered ? "" : a.message);
     const msgBlock = msg ? `<div class="msg ${this._error ? "err" : ""}">${esc(msg)}</div>` : "";
 
-    // Offene Sensoren
-    const open = a.open_sensors || [];
+    // Offene Sensoren als Chips
     const openBlock = open.length
-      ? `<div class="open"><div class="label">${esc(this._t("open"))}</div>${open
-          .map((n) => `<span class="chip">${esc(n)}</span>`)
-          .join("")}</div>`
+      ? `<div class="open">${open.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div>`
       : "";
 
     // Alle Sensoren (optional, aufklappbar)
     let allBlock = "";
-    if (this._config.show_all_sensors && Array.isArray(a.sensor_list) && a.sensor_list.length) {
-      const rows = a.sensor_list
+    if (this._config.show_all_sensors && sensors.length) {
+      const rows = sensors
         .map((s) => {
           const stTxt = s.unavailable ? this._t("unavailable") : s.open ? this._t("is_open") : this._t("closed");
           const cls = s.unavailable ? "na" : s.open ? "op" : "ok";
@@ -341,33 +357,37 @@ class DingoAlarmpanelCard extends HTMLElement {
         })
         .join("");
       allBlock = `<div class="all">
-          <button class="toggle" data-toggle="all"><ha-icon icon="${this._showAll ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>${esc(this._t("all_sensors"))} (${a.sensor_list.length})</button>
+          <button class="toggle" data-toggle="all"><ha-icon icon="${this._showAll ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>${esc(this._t("all_sensors"))} (${sensors.length})</button>
           ${this._showAll ? `<div class="list">${rows}</div>` : ""}
         </div>`;
     }
 
-    const name = this._config.name ? `<div class="name">${esc(this._config.name)}</div>` : "";
+    const title = this._config.name || this._t("title");
 
     this.shadowRoot.innerHTML = `
       <style>${this._css()}</style>
-      <ha-card class="${triggered ? "is-alarm" : ""} ${pending ? "is-pending" : ""}" style="--accent:${accent}">
-        ${name}
-        <div class="head">
-          <div class="txt">
-            <div class="label">${esc(this._t("mode"))}</div>
-            <div class="title">${esc(title)}</div>
-            <div class="sub">${esc(sub)}</div>
-          </div>
-          <div class="badge"><ha-icon icon="${icon}"></ha-icon></div>
+      <ha-card class="${triggered ? "is-alarm" : ""} ${pending ? "is-pending" : ""}" style="--accent:${accent};--gold:${gold}">
+        <div class="hero">
+          <div class="htitle">${esc(title)}</div>
+          <div class="pill">${esc(pill)}</div>
         </div>
-        ${countdownBlock}
-        ${alarmBlock}
-        ${codeBlock}
-        ${msgBlock}
-        <div class="modes">${buttons}</div>
-        ${pauseBtn}
-        ${openBlock}
-        ${allBlock}
+        <div class="mid">
+          ${bigBtn}
+          <div class="mode">${esc(modeName)}</div>
+          <div class="line">${esc(line)}</div>
+          ${hint}
+        </div>
+        <div class="body">
+          ${codeBlock}
+          ${msgBlock}
+          <div class="segs">${segs}</div>
+          <div class="foot">
+            <span class="ostate ${open.length ? "has" : ""}">${esc(openTxt)}</span>
+            ${pauseBtn}
+          </div>
+          ${openBlock}
+          ${allBlock}
+        </div>
       </ha-card>`;
 
     this._bind();
@@ -414,70 +434,76 @@ class DingoAlarmpanelCard extends HTMLElement {
       :host { display:block; }
       ha-card {
         background: linear-gradient(180deg, #1C1D21 0%, #16171A 100%);
-        border: 1px solid rgba(255,255,255,0.07);
+        border: 2px solid var(--accent);
         border-radius: 22px;
-        box-shadow: none;
-        padding: 18px;
-        color: #F5F5F5;
-        display: flex; flex-direction: column; gap: 14px;
-        transition: background .3s, border-color .3s;
+        box-shadow: 0 0 18px -6px var(--accent);
+        overflow: hidden;
+        color: #EDEDED;
+        transition: border-color .3s, box-shadow .3s;
       }
-      ha-card.is-alarm {
-        background: linear-gradient(180deg, rgba(229,72,77,0.35) 0%, rgba(229,72,77,0.18) 100%);
-        border-color: rgba(229,72,77,0.8);
-        animation: pulse 1.4s ease-in-out infinite;
-      }
-      ha-card.is-pending { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
-      @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(229,72,77,0.0); } 50% { box-shadow: 0 0 24px 2px rgba(229,72,77,0.45); } }
-      .name { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8C8F96; }
-      .head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-      .label { font-size: 12px; color: #8C8F96; }
-      .title { font-size: 32px; font-weight: 300; line-height: 1.15; color: var(--accent); }
-      .sub { font-size: 12.5px; color: #A3A6AD; margin-top: 4px; }
-      .badge { width:56px; height:56px; border-radius:50%; flex:none;
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
-        display:flex; align-items:center; justify-content:center; }
-      .badge ha-icon { --mdc-icon-size: 28px; color: var(--accent); }
-      .modes { display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      ha-card.is-alarm { animation: pulse 1.2s ease-in-out infinite; }
+      ha-card.is-alarm .big { animation: beat 1.2s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { box-shadow: 0 0 10px -4px var(--accent); } 50% { box-shadow: 0 0 30px 2px var(--accent); } }
+      @keyframes beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
       button { font: inherit; cursor: pointer; }
-      .mode {
-        display:flex; flex-direction:column; align-items:center; gap:6px;
-        padding: 14px 4px 12px; border-radius: 18px;
-        background: linear-gradient(180deg, #1C1D21 0%, #16171A 100%);
-        border: 1px solid rgba(255,255,255,0.07);
-        color: #C9CBD0; font-size: 12.5px; font-weight: 500;
+
+      .hero {
+        background: linear-gradient(135deg, #1D2636 0%, #141A26 55%, #0F131B 100%);
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        padding: 14px 18px;
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
       }
-      .mode ha-icon { --mdc-icon-size: 22px; color: #9A9DA4; }
-      .mode.active {
-        background: color-mix(in srgb, var(--c) 16%, transparent);
-        border-color: color-mix(in srgb, var(--c) 60%, transparent);
-        color: var(--c);
+      .htitle { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+      .pill { font-size: 11.5px; padding: 4px 11px; border-radius: 999px; color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); white-space: nowrap; }
+
+      .mid { display:flex; flex-direction:column; align-items:center; padding: 24px 18px 8px; text-align:center; }
+      .big {
+        width: 136px; height: 136px; border-radius: 50%; padding: 0;
+        display:flex; align-items:center; justify-content:center;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, #16171A) 0%, #16171A 70%);
+        border: 3px solid var(--accent);
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 30px -6px var(--accent);
+        color: var(--accent);
+        transition: transform .15s;
       }
-      .mode.active ha-icon { color: var(--c); }
-      .action {
-        display:inline-flex; align-items:center; justify-content:center; gap:8px;
-        padding: 12px 16px; border-radius: 16px;
-        border: 1px solid rgba(255,255,255,0.12);
-        background: rgba(255,255,255,0.06); color: #F5F5F5; font-size: 14px; font-weight: 500;
-      }
-      .action ha-icon { --mdc-icon-size: 20px; }
-      .action.wide { width: 100%; }
+      .big:not(.idle):active { transform: scale(0.96); }
+      .big.idle { cursor: default; }
+      .big ha-icon { --mdc-icon-size: 60px; color: var(--accent); }
+      .big .num { font-size: 52px; font-weight: 200; line-height: 1; }
+      .mode { font-size: 28px; font-weight: 600; margin-top: 16px; line-height: 1.15; }
+      .line { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-top: 5px; }
+      .hint { font-size: 11.5px; color: #8C8F96; margin-top: 8px; }
+
+      .body { padding: 10px 16px 16px; display:flex; flex-direction:column; gap: 12px; }
+      .segs { display:flex; gap: 4px; padding: 4px; background: #232428; border-radius: 16px; }
+      .seg { flex:1; display:flex; flex-direction:column; align-items:center; gap: 3px;
+        padding: 8px 2px 7px; border-radius: 12px; border: none; background: transparent;
+        color: #9A9DA4; font-size: 11px; font-weight: 500; transition: background .2s; }
+      .seg ha-icon { --mdc-icon-size: 21px; color: var(--c); }
+      .seg.active { background: var(--c); color: #16171A; }
+      .seg.active ha-icon { color: #16171A; }
+
+      .foot { display:flex; align-items:center; justify-content:space-between; gap: 10px; min-height: 32px; }
+      .ostate { font-size: 12.5px; color: #9A9DA4; }
+      .ostate.has { color: #E8C27A; }
+      .pill-btn { display:inline-flex; align-items:center; gap:6px; padding: 6px 12px; border-radius: 12px;
+        background: transparent; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+        color: var(--gold); font-size: 12.5px; }
+      .pill-btn ha-icon { --mdc-icon-size: 16px; }
+
+      .action { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.06); color: #F5F5F5; font-size: 14px; font-weight: 500; }
       .action.ghost { background: transparent; }
-      .action.alarm { width:100%; background: #E5484D; border-color: #E5484D; font-size: 16px; padding: 14px; }
-      .countdown { display:flex; align-items:center; justify-content:space-between; gap:12px;
-        padding: 12px 16px; border-radius: 18px;
-        background: color-mix(in srgb, var(--c) 12%, transparent);
-        border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
-      .countdown .big { font-size: 44px; font-weight: 200; color: var(--c); line-height: 1; }
-      .countdown .big span { font-size: 16px; color: #A3A6AD; margin-left: 4px; }
       .code { display:flex; gap:8px; }
       .code input { flex:1; min-width:0; padding: 12px 14px; border-radius: 14px;
         border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.25); color:#F5F5F5; font-size: 16px; }
       .msg { font-size: 13px; line-height: 1.4; color: #E8C27A; padding: 10px 14px; border-radius: 14px;
         background: rgba(232,176,75,0.10); border: 1px solid rgba(232,176,75,0.30); }
       .msg.err { color: #FFB4B4; background: rgba(229,72,77,0.12); border-color: rgba(229,72,77,0.4); }
-      .open { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-      .open .label { margin-right: 4px; }
+      .open { display:flex; flex-wrap:wrap; gap:6px; }
       .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px;
         background: rgba(232,176,75,0.12); color: #E8C27A; border: 1px solid rgba(232,176,75,0.3); }
       .all .toggle { display:flex; align-items:center; gap:6px; background:none; border:none; color:#8C8F96; padding:0; font-size: 12.5px; }
@@ -490,8 +516,9 @@ class DingoAlarmpanelCard extends HTMLElement {
       .st { font-size: 12.5px; }
       .st.ok { color: #7FD1AE; } .st.op { color: #E8C27A; } .st.na { color: #8C8F96; }
       @media (max-width: 420px) {
-        .title { font-size: 26px; }
-        .mode { padding: 12px 2px 10px; font-size: 11.5px; }
+        .big { width: 120px; height: 120px; }
+        .big ha-icon { --mdc-icon-size: 52px; }
+        .mode { font-size: 24px; }
       }
     `;
   }

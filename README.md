@@ -5,7 +5,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
 *English below.*
 
-## Stand: Version 0.5.0
+## Stand: Version 0.6.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -21,7 +21,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 - **Kameraüberwachung**: andere Alarmanlagen (z. B. eufy HomeBase) schalten je Modus mit (einstellbar: Nicht ändern, Aus, Zuhause, Abwesend, Nacht; optional mit Code).
 - **Skript beim Moduswechsel** (optional) mit den Variablen `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`.
 
-**Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Zeigt Modus, vier Tasten, Pause, Countdown mit Abbrechen, Hinweise, offene Sensoren und im Alarm eine rote Ansicht. Farben im Karten-Editor änderbar.
+**Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Ab 0.6.0 mit blauem Kopf, großem Knopf in der Mitte und einer Modusleiste. Der Rand leuchtet in der Modusfarbe, im Alarm rot und pulsierend. Der große Knopf schaltet von Abwesend oder Nacht auf Home, bricht das Einschalten ab und quittiert einen Alarm (danach Home). Dazu Pause, offene Sensoren und Hinweise. Überschrift und Farben sind im Karten-Editor änderbar.
 
 ```yaml
 type: custom:dingo-alarmpanel-card
