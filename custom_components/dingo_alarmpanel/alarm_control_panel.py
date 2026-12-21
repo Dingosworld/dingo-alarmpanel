@@ -306,6 +306,17 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
             "bypassed_sensors": [self._name(e) for e in sorted(self._bypassed)],
             "bypassed_entities": sorted(self._bypassed),
             "code_required": bool(self._code),
+            "sensor_list": [
+                {
+                    "entity_id": d[KEY_ENTITY],
+                    "name": self._name(d[KEY_ENTITY]),
+                    "open": self._is_open(d[KEY_ENTITY]),
+                    "unavailable": self._is_unknown(d[KEY_ENTITY]),
+                    "away": bool(d.get(KEY_AWAY)),
+                    "night": bool(d.get(KEY_NIGHT)),
+                }
+                for d in self._sensors
+            ],
         }
 
     # ------------------------------------------------------- Bedienung (HA)

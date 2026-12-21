@@ -2,20 +2,39 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
 
-from .const import default_options
+from .const import DOMAIN, VERSION, default_options
 
 PLATFORMS: list[Platform] = [Platform.ALARM_CONTROL_PANEL]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+CARD_FILE = "dingo-alarmpanel-card.js"
+CARD_URL = f"/{DOMAIN}/{CARD_FILE}"
 
 
 def get_options(entry: ConfigEntry) -> dict[str, Any]:
     """Optionen mit Standardwerten auffüllen."""
     return {**default_options(), **entry.options}
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Einmalig: Dashboard-Karte bereitstellen und in jede Oberfläche laden."""
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(Path(__file__).parent / "frontend" / CARD_FILE), False)]
+    )
+    add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
