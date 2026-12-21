@@ -29,7 +29,10 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
+from .alerting import Alerter
 from .const import (
+    CONF_MAX_MINUTES,
+    CONF_REPEAT_SECONDS,
     CONF_CODE,
     CONF_ENTRY_DELAY_AWAY,
     CONF_ENTRY_DELAY_NIGHT,
@@ -142,6 +145,10 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
 
         self._timer_unsub = None
         self._pause_unsub = None
+        self._alarm_unsub = None
+        self._alarm_round = 0
+        self._alarm_started: datetime | None = None
+        self._alerter = Alerter(hass, self._opts)
 
     # ------------------------------------------------------------------ Hilfen
     @property
@@ -239,8 +246,11 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
 
         self.async_on_remove(self._cancel_timer)
         self.async_on_remove(self._cancel_pause)
+        self.async_on_remove(self._stop_alarm_loop)
 
         await self._restore()
+        if self._state == S.TRIGGERED:
+            self._start_alarm()  # Alarm lief vor dem Neustart: weiter alarmieren
 
     async def _restore(self) -> None:
         """Nach Neustart den letzten Modus übernehmen, ohne Fehlalarm."""
@@ -420,6 +430,8 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
     @callback
     def _set_mode(self, mode: S) -> None:
         """Modus sofort setzen (räumt Countdown, Pause und Alarm auf)."""
+        if self._state == S.TRIGGERED:
+            self._end_alarm()
         self._cancel_timer()
         self._cancel_pause()
         self._clear_trigger()
@@ -438,6 +450,8 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
 
     @callback
     def _start_arming(self, target: S, delay: int) -> None:
+        if self._state == S.TRIGGERED:
+            self._end_alarm()
         self._cancel_timer()
         self._cancel_pause()
         self._clear_trigger()
@@ -491,6 +505,52 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
                 "trigger_source": self._trigger_name,
             },
         )
+        self._start_alarm()
+
+    # ------------------------------------------------------------ Alarmierung
+    @callback
+    def _start_alarm(self) -> None:
+        """Lichter an, dann Push und Skript in Runden bis zum Ausschalten oder zur Höchstdauer."""
+        self._stop_alarm_loop()
+        self._alarm_round = 0
+        self._alarm_started = dt_util.utcnow()
+        self.hass.async_create_task(
+            self._alerter.async_start(self._mode.value, self._trigger_name or "", self._trigger_entity)
+        )
+        self._alarm_tick(None)
+
+    @callback
+    def _alarm_tick(self, _now: datetime | None) -> None:
+        self._alarm_unsub = None
+        if self._state != S.TRIGGERED:
+            return
+        max_minutes = int(self._opts.get(CONF_MAX_MINUTES, 0) or 0)
+        if max_minutes and self._alarm_started:
+            if dt_util.utcnow() - self._alarm_started >= timedelta(minutes=max_minutes):
+                _LOGGER.info("Höchstdauer erreicht, Alarm-Runden gestoppt")
+                return
+        self._alarm_round += 1
+        self.hass.async_create_task(
+            self._alerter.async_round(
+                self._mode.value, self._trigger_name or "", self._trigger_entity, self._alarm_round
+            )
+        )
+        repeat = int(self._opts.get(CONF_REPEAT_SECONDS, 30) or 0)
+        if repeat > 0:
+            self._alarm_unsub = async_call_later(self.hass, repeat, self._alarm_tick)
+
+    @callback
+    def _stop_alarm_loop(self) -> None:
+        if self._alarm_unsub:
+            self._alarm_unsub()
+            self._alarm_unsub = None
+
+    @callback
+    def _end_alarm(self) -> None:
+        """Alarm wird ausgeschaltet: Runden stoppen, Handys informieren. Lichter bleiben an."""
+        self._stop_alarm_loop()
+        self._alarm_started = None
+        self.hass.async_create_task(self._alerter.async_end(self._mode.value))
 
     @callback
     def _on_pause_end(self, _now: datetime) -> None:

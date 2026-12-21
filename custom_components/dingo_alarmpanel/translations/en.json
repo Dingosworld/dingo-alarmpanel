@@ -18,6 +18,9 @@
         "menu_options": {
           "sensors": "Sensors (windows, doors, motion)",
           "locks": "Locks",
+          "lights": "Lights (turned on on alarm)",
+          "notify": "Notifications (phones)",
+          "alarm": "Alerting (script, repeat, voice)",
           "general": "General (code, delays, pause)",
           "night": "Night mode",
           "save": "✅ Save and close"
@@ -79,6 +82,48 @@
         "title": "Remove locks",
         "description": "Tick the locks to remove from the alarm system.",
         "data": { "entities": "Remove" }
+      },
+      "lights": {
+        "title": "Lights",
+        "description": "These lights or switches are turned on on alarm and stay on afterwards.",
+        "data": { "lights": "Lights" }
+      },
+      "notify": {
+        "title": "Notifications",
+        "description": "Configured: {count}\n{list}",
+        "menu_options": {
+          "notify_add": "Add phone",
+          "notify_remove": "Remove phones",
+          "init": "Back"
+        }
+      },
+      "notify_add": {
+        "title": "Add phone",
+        "description": "Pick the phone's notify service. Optionally a person: then the phone is only notified at night if that person is home.",
+        "data": { "service": "Notify service", "person": "Person (optional)" }
+      },
+      "notify_remove": {
+        "title": "Remove phones",
+        "description": "Tick the phones that should no longer get alarm messages.",
+        "data": { "entities": "Remove" }
+      },
+      "alarm": {
+        "title": "Alerting",
+        "data": {
+          "alarm_script": "Script on alarm (optional)",
+          "repeat_seconds": "Repeat every",
+          "max_minutes": "Maximum duration (0 = until turned off)",
+          "notify_night_home_only": "At night only notify people who are home",
+          "notify_tts": "Loud voice message on the phone (Android)",
+          "notify_channel": "Android notification channel"
+        },
+        "data_description": {
+          "alarm_script": "Receives the variables mode, mode_name, trigger_source, trigger_entity, message and round.",
+          "repeat_seconds": "Push and script are sent again at this interval. 0 = only once.",
+          "max_minutes": "After that the repeats stop. The system stays in the alarm state.",
+          "notify_tts": "Speaks the message on the alarm stream, even in silent mode.",
+          "notify_channel": "Android shows the messages in this channel. Set sound and importance on the phone."
+        }
       },
       "general": {
         "title": "General",

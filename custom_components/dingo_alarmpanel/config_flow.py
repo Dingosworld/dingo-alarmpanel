@@ -32,6 +32,16 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CONF_ALARM_SCRIPT,
+    CONF_LIGHTS,
+    CONF_MAX_MINUTES,
+    CONF_NOTIFY,
+    CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_NIGHT_HOME_ONLY,
+    CONF_NOTIFY_TTS,
+    CONF_REPEAT_SECONDS,
+    KEY_PERSON,
+    KEY_SERVICE,
     CONF_CODE,
     CONF_ENTRY_DELAY_AWAY,
     CONF_ENTRY_DELAY_NIGHT,
@@ -124,7 +134,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(
             step_id="init",
-            menu_options=["sensors", "locks", "general", "night", "save"],
+            menu_options=["sensors", "locks", "lights", "notify", "alarm", "general", "night", "save"],
         )
 
     async def async_step_save(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -271,4 +281,109 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
             step_id="night",
             data_schema=self.add_suggested_values_to_schema(NIGHT_SCHEMA, values),
             errors=errors,
+        )
+
+    # ----------------------------------------------------------------- Lichter
+    async def async_step_lights(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self.opts[CONF_LIGHTS] = list(user_input.get(CONF_LIGHTS, []))
+            return await self.async_step_init()
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_LIGHTS): EntitySelector(
+                    EntitySelectorConfig(domain=["light", "switch"], multiple=True)
+                )
+            }
+        )
+        return self.async_show_form(
+            step_id="lights",
+            data_schema=self.add_suggested_values_to_schema(schema, {CONF_LIGHTS: self.opts.get(CONF_LIGHTS, [])}),
+        )
+
+    # ------------------------------------------------------------------- Handys
+    def _notify_choices(self) -> list[SelectOptionDict]:
+        out: list[SelectOptionDict] = []
+        for item in self.opts.get(CONF_NOTIFY, []):
+            person = item.get(KEY_PERSON)
+            pst = self.hass.states.get(person) if person else None
+            label = item[KEY_SERVICE] + (f" → {pst.name if pst else person}" if person else "")
+            out.append(SelectOptionDict(value=item[KEY_SERVICE], label=label))
+        return out
+
+    async def async_step_notify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        options = ["notify_add"]
+        if self.opts.get(CONF_NOTIFY):
+            options.append("notify_remove")
+        options.append("init")
+        listing = "\n".join(f"- {c['label']}" for c in self._notify_choices()) or "-"
+        return self.async_show_menu(
+            step_id="notify",
+            menu_options=options,
+            description_placeholders={"count": str(len(self.opts.get(CONF_NOTIFY, []))), "list": listing},
+        )
+
+    async def async_step_notify_add(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            service = str(user_input[KEY_SERVICE]).strip()
+            if "." not in service:
+                service = f"notify.{service}"
+            items = [i for i in self.opts.get(CONF_NOTIFY, []) if i[KEY_SERVICE] != service]
+            items.append({KEY_SERVICE: service, KEY_PERSON: user_input.get(KEY_PERSON) or None})
+            self.opts[CONF_NOTIFY] = items
+            return await self.async_step_notify()
+        services = sorted(
+            f"notify.{name}"
+            for name in self.hass.services.async_services_for_domain("notify")
+            if name not in ("send_message", "persistent_notification")
+        )
+        schema = vol.Schema(
+            {
+                vol.Required(KEY_SERVICE): SelectSelector(
+                    SelectSelectorConfig(options=services, custom_value=True, mode=SelectSelectorMode.DROPDOWN)
+                ),
+                vol.Optional(KEY_PERSON): EntitySelector(EntitySelectorConfig(domain="person")),
+            }
+        )
+        return self.async_show_form(step_id="notify_add", data_schema=schema)
+
+    async def async_step_notify_remove(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            gone = set(user_input.get("entities", []))
+            self.opts[CONF_NOTIFY] = [i for i in self.opts.get(CONF_NOTIFY, []) if i[KEY_SERVICE] not in gone]
+            return await self.async_step_notify()
+        schema = vol.Schema(
+            {
+                vol.Optional("entities"): SelectSelector(
+                    SelectSelectorConfig(options=self._notify_choices(), multiple=True, mode=SelectSelectorMode.LIST)
+                )
+            }
+        )
+        return self.async_show_form(step_id="notify_remove", data_schema=schema)
+
+    # -------------------------------------------------------------- Alarmierung
+    async def async_step_alarm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self.opts[CONF_ALARM_SCRIPT] = user_input.get(CONF_ALARM_SCRIPT) or None
+            self.opts[CONF_REPEAT_SECONDS] = int(user_input[CONF_REPEAT_SECONDS])
+            self.opts[CONF_MAX_MINUTES] = int(user_input[CONF_MAX_MINUTES])
+            self.opts[CONF_NOTIFY_NIGHT_HOME_ONLY] = bool(user_input.get(CONF_NOTIFY_NIGHT_HOME_ONLY))
+            self.opts[CONF_NOTIFY_TTS] = bool(user_input.get(CONF_NOTIFY_TTS))
+            self.opts[CONF_NOTIFY_CHANNEL] = str(user_input.get(CONF_NOTIFY_CHANNEL) or "dingo_alarm").strip()
+            return await self.async_step_init()
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_ALARM_SCRIPT): EntitySelector(EntitySelectorConfig(domain="script")),
+                vol.Required(CONF_REPEAT_SECONDS): _seconds(3600),
+                vol.Required(CONF_MAX_MINUTES): NumberSelector(
+                    NumberSelectorConfig(min=0, max=240, step=1, unit_of_measurement="min", mode=NumberSelectorMode.BOX)
+                ),
+                vol.Required(CONF_NOTIFY_NIGHT_HOME_ONLY): BooleanSelector(),
+                vol.Required(CONF_NOTIFY_TTS): BooleanSelector(),
+                vol.Required(CONF_NOTIFY_CHANNEL): TextSelector(),
+            }
+        )
+        values = {k: v for k, v in self.opts.items() if v not in (None, "")}
+        return self.async_show_form(
+            step_id="alarm",
+            data_schema=self.add_suggested_values_to_schema(schema, values),
         )

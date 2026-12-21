@@ -18,6 +18,9 @@
         "menu_options": {
           "sensors": "Sensoren (Fenster, Türen, Bewegung)",
           "locks": "Schlösser",
+          "lights": "Lichter (gehen bei Alarm an)",
+          "notify": "Benachrichtigungen (Handys)",
+          "alarm": "Alarmierung (Skript, Wiederholung, Sprachansage)",
           "general": "Allgemein (Code, Verzögerungen, Pause)",
           "night": "Nachtmodus",
           "save": "✅ Speichern und schließen"
@@ -79,6 +82,48 @@
         "title": "Schlösser entfernen",
         "description": "Hake an, welche Schlösser aus der Alarmanlage entfernt werden.",
         "data": { "entities": "Entfernen" }
+      },
+      "lights": {
+        "title": "Lichter",
+        "description": "Diese Lichter oder Schalter gehen bei Alarm an und bleiben danach an.",
+        "data": { "lights": "Lichter" }
+      },
+      "notify": {
+        "title": "Benachrichtigungen",
+        "description": "Eingetragen: {count}\n{list}",
+        "menu_options": {
+          "notify_add": "Handy hinzufügen",
+          "notify_remove": "Handys entfernen",
+          "init": "Zurück"
+        }
+      },
+      "notify_add": {
+        "title": "Handy hinzufügen",
+        "description": "Wähle den Benachrichtigungsdienst des Handys. Optional eine Person: Dann bekommt das Handy nachts nur eine Nachricht, wenn die Person zu Hause ist.",
+        "data": { "service": "Benachrichtigungsdienst", "person": "Person (optional)" }
+      },
+      "notify_remove": {
+        "title": "Handys entfernen",
+        "description": "Hake an, welche Handys keine Alarm-Nachrichten mehr bekommen.",
+        "data": { "entities": "Entfernen" }
+      },
+      "alarm": {
+        "title": "Alarmierung",
+        "data": {
+          "alarm_script": "Skript bei Alarm (optional)",
+          "repeat_seconds": "Wiederholen alle",
+          "max_minutes": "Höchstdauer (0 = bis zum Ausschalten)",
+          "notify_night_home_only": "Nachts nur an Personen, die zu Hause sind",
+          "notify_tts": "Laute Sprachansage auf dem Handy (Android)",
+          "notify_channel": "Android-Benachrichtigungskanal"
+        },
+        "data_description": {
+          "alarm_script": "Bekommt die Variablen mode, mode_name, trigger_source, trigger_entity, message und round.",
+          "repeat_seconds": "In diesem Abstand gehen Push und Skript erneut raus. 0 = nur einmal.",
+          "max_minutes": "Danach hören die Wiederholungen auf. Die Anlage bleibt im Zustand Alarm.",
+          "notify_tts": "Spricht die Meldung über den Alarm-Kanal, auch im Lautlos-Modus.",
+          "notify_channel": "Unter diesem Kanal erscheinen die Nachrichten auf Android. Ton und Wichtigkeit stellst du am Handy ein."
+        }
       },
       "general": {
         "title": "Allgemein",

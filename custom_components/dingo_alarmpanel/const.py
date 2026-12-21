@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_alarmpanel"
 NAME = "Dingo Alarmpanel"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -33,6 +33,18 @@ CONF_NIGHT_END_STATE = "night_end_state"
 CONF_NIGHT_WINDOW_START = "night_window_start"
 CONF_NIGHT_WINDOW_END = "night_window_end"
 
+# Alarmierung
+CONF_LIGHTS = "lights"  # Liste von Entitäten (light, switch)
+CONF_NOTIFY = "notify"  # Liste: {service, person}
+KEY_SERVICE = "service"
+KEY_PERSON = "person"
+CONF_NOTIFY_NIGHT_HOME_ONLY = "notify_night_home_only"
+CONF_NOTIFY_TTS = "notify_tts"
+CONF_NOTIFY_CHANNEL = "notify_channel"
+CONF_ALARM_SCRIPT = "alarm_script"
+CONF_REPEAT_SECONDS = "repeat_seconds"
+CONF_MAX_MINUTES = "max_minutes"
+
 
 def default_options() -> dict[str, Any]:
     """Grundwerte für alle Einstellungen."""
@@ -50,6 +62,14 @@ def default_options() -> dict[str, Any]:
         CONF_NIGHT_END_STATE: "",
         CONF_NIGHT_WINDOW_START: None,
         CONF_NIGHT_WINDOW_END: None,
+        CONF_LIGHTS: [],
+        CONF_NOTIFY: [],
+        CONF_NOTIFY_NIGHT_HOME_ONLY: True,
+        CONF_NOTIFY_TTS: False,
+        CONF_NOTIFY_CHANNEL: "dingo_alarm",
+        CONF_ALARM_SCRIPT: None,
+        CONF_REPEAT_SECONDS: 30,
+        CONF_MAX_MINUTES: 0,
     }
 
 
@@ -66,6 +86,8 @@ SERVICE_CANCEL = "cancel"
 
 # --- Benachrichtigungen ------------------------------------------------------
 NOTIFY_ID_REJECTED = f"{DOMAIN}_rejected"
+NOTIFY_ID_ALARM = f"{DOMAIN}_alarm"
+PUSH_TAG = DOMAIN
 
 # --- Texte für Hinweise (Sprache folgt der HA-Systemsprache) ------------------
 MESSAGES: dict[str, dict[str, str]] = {
@@ -78,6 +100,15 @@ MESSAGES: dict[str, dict[str, str]] = {
         "item_close": "{name} schließen",
         "item_lock": "{name} abschließen",
         "item_unavailable": "{name} nicht erreichbar",
+        "push_title": "🚨 Einbruch-Alarm",
+        "push_message": "{name} wurde geöffnet ({mode})",
+        "push_tts": "Achtung Einbruchalarm! {name} wurde geöffnet!",
+        "push_end_title": "✅ Alarm beendet",
+        "push_end_message": "Der Alarm wurde ausgeschaltet.",
+        "mode_armed_away": "Abwesend",
+        "mode_armed_night": "Nacht",
+        "mode_armed_home": "Home",
+        "mode_disarmed": "Aus",
     },
     "en": {
         "away_blocked": "Away not possible. Please first: {items}",
@@ -88,6 +119,15 @@ MESSAGES: dict[str, dict[str, str]] = {
         "item_close": "close {name}",
         "item_lock": "lock {name}",
         "item_unavailable": "{name} unavailable",
+        "push_title": "🚨 Burglary alarm",
+        "push_message": "{name} was opened ({mode})",
+        "push_tts": "Attention, burglary alarm! {name} was opened!",
+        "push_end_title": "✅ Alarm ended",
+        "push_end_message": "The alarm was turned off.",
+        "mode_armed_away": "Away",
+        "mode_armed_night": "Night",
+        "mode_armed_home": "Home",
+        "mode_disarmed": "Off",
     },
 }
 
