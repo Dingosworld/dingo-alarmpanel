@@ -9,7 +9,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
 *English below.*
 
-## Stand: Version 0.6.3
+## Stand: Version 0.7.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -20,7 +20,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 - **Einschaltverzögerung**, **Alarmverzögerung** (getrennt für Abwesend und Nacht) und **Pause**.
 - Optional ein **Code** zum Ausschalten.
 - Ereignis `dingo_alarmpanel_triggered` bei Alarm.
-- **Alarmierung**: gewählte Lichter an (bleiben an), Push an gewählte Handys (nachts optional nur an Anwesende), optional laute Sprachansage (Android), optional eigenes Skript mit den Variablen `mode`, `mode_name`, `trigger_source`, `trigger_entity`, `message`, `round`. Wiederholung in einstellbarem Abstand bis zum Ausschalten oder bis zur Höchstdauer. Beim Ausschalten kommt "Alarm beendet".
+- **Alarmierung**: gewählte Lichter an (bleiben an), Push an gewählte Handys (nachts optional nur an Anwesende), optional laute Sprachansage (Android), optional eigenes Skript mit den Variablen `mode`, `mode_name`, `trigger_source`, `trigger_entity`, `message`, `round`. Wiederholung in einstellbarem Abstand bis zum Ausschalten oder bis zur Höchstdauer. Beim Ausschalten kommt "Alarm beendet". Optional bekommen gewählte Lautsprecher nach Alarmende (sobald das Alarm-Skript fertig ist) eine feste Lautstärke, z. B. 30 % – wichtig für Alexa, die ihre alte Lautstärke nicht verlässlich meldet.
 - **Lautsprecher**: beliebige media_player spielen bei Alarm einen Ton (eingebauter Sirenenton oder eigene Datei, z. B. `/local/alarm.mp3`) in einstellbarer Lautstärke, danach optional eine Ansage über einen TTS-Dienst. Die alte Lautstärke wird danach wiederhergestellt. Für Alexa-Geräte besser das Skript nutzen.
 - **Kameraüberwachung**: andere Alarmanlagen (z. B. eufy HomeBase) schalten je Modus mit (einstellbar: Nicht ändern, Aus, Zuhause, Abwesend, Nacht; optional mit Code).
 - **Skript beim Moduswechsel** (optional) mit den Variablen `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`.

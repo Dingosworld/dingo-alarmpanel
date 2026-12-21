@@ -46,6 +46,8 @@ from .const import (
     CONF_SPEAKERS,
     CONF_TTS_ENTITY,
     CONF_ALARM_SCRIPT,
+    CONF_RESET_SPEAKERS,
+    CONF_RESET_VOLUME,
     CONF_LIGHTS,
     CONF_MAX_MINUTES,
     CONF_NOTIFY,
@@ -379,6 +381,8 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
             self.opts[CONF_ALARM_SCRIPT] = user_input.get(CONF_ALARM_SCRIPT) or None
             self.opts[CONF_REPEAT_SECONDS] = int(user_input[CONF_REPEAT_SECONDS])
             self.opts[CONF_MAX_MINUTES] = int(user_input[CONF_MAX_MINUTES])
+            self.opts[CONF_RESET_SPEAKERS] = list(user_input.get(CONF_RESET_SPEAKERS, []))
+            self.opts[CONF_RESET_VOLUME] = int(user_input[CONF_RESET_VOLUME])
             self.opts[CONF_NOTIFY_NIGHT_HOME_ONLY] = bool(user_input.get(CONF_NOTIFY_NIGHT_HOME_ONLY))
             self.opts[CONF_NOTIFY_TTS] = bool(user_input.get(CONF_NOTIFY_TTS))
             self.opts[CONF_NOTIFY_CHANNEL] = str(user_input.get(CONF_NOTIFY_CHANNEL) or "dingo_alarm").strip()
@@ -393,6 +397,12 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
                 vol.Required(CONF_NOTIFY_NIGHT_HOME_ONLY): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_TTS): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_CHANNEL): TextSelector(),
+                vol.Optional(CONF_RESET_SPEAKERS): EntitySelector(
+                    EntitySelectorConfig(domain="media_player", multiple=True)
+                ),
+                vol.Required(CONF_RESET_VOLUME): NumberSelector(
+                    NumberSelectorConfig(min=0, max=100, step=5, unit_of_measurement="%", mode=NumberSelectorMode.SLIDER)
+                ),
             }
         )
         values = {k: v for k, v in self.opts.items() if v not in (None, "")}

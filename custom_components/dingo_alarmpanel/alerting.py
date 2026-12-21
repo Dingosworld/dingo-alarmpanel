@@ -12,6 +12,8 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
     CONF_ALARM_SCRIPT,
+    CONF_RESET_SPEAKERS,
+    CONF_RESET_VOLUME,
     CAM_SERVICE,
     CONF_CAM_AWAY,
     CONF_CAM_HOME,
@@ -50,6 +52,7 @@ class Alerter:
         self.opts = opts
         self._volumes: dict[str, float] = {}
         self._speaker_task: asyncio.Task | None = None
+        self._reset_task: asyncio.Task | None = None
 
     def _t(self, key: str, **kwargs: Any) -> str:
         return text(self.hass.config.language, key, **kwargs)
@@ -145,6 +148,9 @@ class Alerter:
     # ------------------------------------------------------------------ Start
     async def async_start(self, mode: str, source: str, entity: str | None) -> None:
         """Einmalig beim Auslösen: Lichter an und Dauer-Hinweis in HA."""
+        if self._reset_task and not self._reset_task.done():
+            self._reset_task.cancel()  # neuer Alarm: nicht leiser stellen
+        self._reset_task = None
         self._save_volumes()
         lights = self.opts.get(CONF_LIGHTS) or []
         if lights:
@@ -239,6 +245,31 @@ class Alerter:
                     "data": {"tag": PUSH_TAG},
                 },
             )
+        if self.opts.get(CONF_RESET_SPEAKERS):
+            self._reset_task = self.hass.async_create_background_task(
+                self._reset_volume(), "dingo_alarmpanel_reset_volume"
+            )
+
+    async def _reset_volume(self) -> None:
+        """Lautsprecher nach dem Alarm auf eine feste Lautstärke stellen.
+
+        Wartet, bis das Alarm-Skript fertig ist (es kann selbst noch an der Lautstärke drehen).
+        Nötig für Geräte wie Alexa, die ihre alte Lautstärke nicht verlässlich melden.
+        """
+        script = self.opts.get(CONF_ALARM_SCRIPT)
+        if script:
+            for _ in range(90):  # höchstens 3 Minuten
+                st = self.hass.states.get(script)
+                if not st or st.state != "on":
+                    break
+                await asyncio.sleep(2)
+        await asyncio.sleep(5)
+        volume = max(0, min(100, int(self.opts.get(CONF_RESET_VOLUME, 30)))) / 100
+        await self._call(
+            "media_player",
+            "volume_set",
+            {"entity_id": list(self.opts.get(CONF_RESET_SPEAKERS) or []), "volume_level": volume},
+        )
 
     # ------------------------------------------------------------ Moduswechsel
     async def async_mode_changed(self, old_mode: str, new_mode: str) -> None:

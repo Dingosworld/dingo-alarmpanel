@@ -133,14 +133,17 @@
           "max_minutes": "Maximum duration (0 = until turned off)",
           "notify_night_home_only": "At night only notify people who are home",
           "notify_tts": "Loud voice message on the phone (Android)",
-          "notify_channel": "Android notification channel"
+          "notify_channel": "Android notification channel",
+          "reset_speakers": "Reset speakers after the alarm",
+          "reset_volume": "Volume after the alarm"
         },
         "data_description": {
           "alarm_script": "Receives the variables mode, mode_name, trigger_source, trigger_entity, message and round.",
           "repeat_seconds": "Push and script are sent again at this interval. 0 = only once.",
           "max_minutes": "After that the repeats stop. The system stays in the alarm state.",
           "notify_tts": "Speaks the message on the alarm stream, even in silent mode.",
-          "notify_channel": "Android shows the messages in this channel. Set sound and importance on the phone."
+          "notify_channel": "Android shows the messages in this channel. Set sound and importance on the phone.",
+          "reset_speakers": "These speakers get a fixed volume when the alarm ends and the alarm script has finished. Important for Alexa, which does not report its previous volume reliably."
         }
       },
       "camera": {
