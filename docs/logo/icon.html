@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Quelle für brand/icon@2x.png (512 px). Rendern: msedge --headless=new --allow-file-access-from-files --default-background-color=00000000 --window-size=512,512 --screenshot=icon@2x.png icon.html. icon.png (256 px) = davon verkleinert (Edge schneidet unter ca. 500 px ab). Vorlage dingo-vorlage.jpg: KI-Entwurf von Dingosworld. -->
+<html><body style="margin:0;background:transparent">
+<svg width="100vw" height="100vh" viewBox="12 4 176 194" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D2636"/><stop offset=".55" stop-color="#141A26"/><stop offset="1" stop-color="#0F131B"/></linearGradient>
+<path id="shp" d="M100 8 L180 36 V96 C180 150 144 180 100 194 C56 180 20 150 20 96 V36 Z"/>
+<clipPath id="sh"><use href="#shp"/></clipPath>
+<filter id="inv" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1  -1 0 0 0 1  -1 0 0 0 1  0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="2.2" intercept="-0.6"/><feFuncG type="linear" slope="2.2" intercept="-0.6"/><feFuncB type="linear" slope="2.2" intercept="-0.6"/></feComponentTransfer></filter>
+<mask id="dm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="dingo-vorlage.jpg" x="14" y="18" width="168" height="168" filter="url(#inv)"/></mask>
+</defs>
+<use href="#shp" fill="url(#bl)"/>
+<g clip-path="url(#sh)"><rect width="200" height="200" fill="#E8B04B" mask="url(#dm)"/></g>
+<use href="#shp" fill="none" stroke="#E8B04B" stroke-width="5"/>
+<circle cx="152" cy="44" r="7.5" fill="#E5484D"/>
+</svg></body></html>

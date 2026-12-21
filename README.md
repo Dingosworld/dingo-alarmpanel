@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/custom_components/dingo_alarmpanel/brand/icon@2x.png" width="120" align="right" alt="Dingo Alarmpanel">
+
 # Dingo Alarmpanel
 
 Universelle Alarmanlage für Home Assistant mit den Modi **Home, Abwesend, Nacht, Aus**.
@@ -5,7 +7,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
 *English below.*
 
-## Stand: Version 0.6.0
+## Stand: Version 0.6.2
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
