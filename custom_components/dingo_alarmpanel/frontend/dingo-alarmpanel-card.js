@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.3.0";
+const CARD_VERSION = "0.3.1";
 
 const DEFAULT_COLORS = {
   color_home: "#7FD1AE",
@@ -458,25 +458,25 @@ class DingoAlarmpanelCard extends HTMLElement {
         background: color-mix(in srgb, var(--accent) 16%, transparent);
         border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); white-space: nowrap; }
 
-      .mid { display:flex; flex-direction:column; align-items:center; padding: 24px 18px 8px; text-align:center; }
+      .mid { display:flex; flex-direction:column; align-items:center; padding: 18px 18px 4px; text-align:center; }
       .big {
-        width: 136px; height: 136px; border-radius: 50%; padding: 0;
+        width: 108px; height: 108px; border-radius: 50%; padding: 0;
         display:flex; align-items:center; justify-content:center;
         background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, #16171A) 0%, #16171A 70%);
         border: 3px solid var(--accent);
-        box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 30px -6px var(--accent);
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 24px -6px var(--accent);
         color: var(--accent);
         transition: transform .15s;
       }
       .big:not(.idle):active { transform: scale(0.96); }
       .big.idle { cursor: default; }
-      .big ha-icon { --mdc-icon-size: 60px; color: var(--accent); }
-      .big .num { font-size: 52px; font-weight: 200; line-height: 1; }
-      .mode { font-size: 28px; font-weight: 600; margin-top: 16px; line-height: 1.15; }
+      .big ha-icon { --mdc-icon-size: 48px; color: var(--accent); }
+      .big .num { font-size: 42px; font-weight: 200; line-height: 1; }
+      .mode { font-size: 24px; font-weight: 600; margin-top: 12px; line-height: 1.15; }
       .line { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-top: 5px; }
       .hint { font-size: 11.5px; color: #8C8F96; margin-top: 8px; }
 
-      .body { padding: 10px 16px 16px; display:flex; flex-direction:column; gap: 12px; }
+      .body { padding: 8px 16px 14px; display:flex; flex-direction:column; gap: 12px; }
       .segs { display:flex; gap: 4px; padding: 4px; background: #232428; border-radius: 16px; }
       .seg { flex:1; display:flex; flex-direction:column; align-items:center; gap: 3px;
         padding: 8px 2px 7px; border-radius: 12px; border: none; background: transparent;
@@ -516,9 +516,9 @@ class DingoAlarmpanelCard extends HTMLElement {
       .st { font-size: 12.5px; }
       .st.ok { color: #7FD1AE; } .st.op { color: #E8C27A; } .st.na { color: #8C8F96; }
       @media (max-width: 420px) {
-        .big { width: 120px; height: 120px; }
-        .big ha-icon { --mdc-icon-size: 52px; }
-        .mode { font-size: 24px; }
+        .big { width: 96px; height: 96px; }
+        .big ha-icon { --mdc-icon-size: 42px; }
+        .mode { font-size: 22px; }
       }
     `;
   }
