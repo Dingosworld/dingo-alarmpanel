@@ -22,6 +22,7 @@
           "speakers": "Speakers (alarm sound and announcement)",
           "notify": "Notifications (phones)",
           "alarm": "Alerting (script, repeat, voice)",
+          "camera": "Camera monitoring and mode change",
           "general": "General (code, delays, pause)",
           "night": "Night mode",
           "save": "✅ Save and close"
@@ -142,6 +143,23 @@
           "notify_channel": "Android shows the messages in this channel. Set sound and importance on the phone."
         }
       },
+      "camera": {
+        "title": "Camera monitoring and mode change",
+        "description": "Other alarm panels (e.g. a camera base station) follow automatically when the mode changes.",
+        "data": {
+          "camera_panels": "Camera panels",
+          "camera_home": "On Home",
+          "camera_away": "On Away",
+          "camera_night": "On Night",
+          "camera_off": "On Off",
+          "camera_code": "Camera panel code (optional)",
+          "mode_script": "Script on mode change (optional)"
+        },
+        "data_description": {
+          "camera_code": "Only needed if the camera panel requires a code to switch.",
+          "mode_script": "Receives the variables old_mode, new_mode, old_mode_name and new_mode_name."
+        }
+      },
       "general": {
         "title": "General",
         "data": {
@@ -183,6 +201,17 @@
     "error": {
       "window_incomplete": "Please fill in both times of the window or leave both empty.",
       "state_missing": "Please enter the state."
+    }
+  },
+  "selector": {
+    "camera_mode": {
+      "options": {
+        "none": "Do not change",
+        "disarmed": "Off",
+        "armed_home": "Home",
+        "armed_away": "Away",
+        "armed_night": "Night"
+      }
     }
   },
   "exceptions": {

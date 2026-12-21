@@ -12,6 +12,14 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
     CONF_ALARM_SCRIPT,
+    CAM_SERVICE,
+    CONF_CAM_AWAY,
+    CONF_CAM_HOME,
+    CONF_CAM_NIGHT,
+    CONF_CAM_OFF,
+    CONF_CAMERA_CODE,
+    CONF_CAMERA_PANELS,
+    CONF_MODE_SCRIPT,
     CONF_LIGHTS,
     CONF_NOTIFY,
     CONF_NOTIFY_CHANNEL,
@@ -229,5 +237,38 @@ class Alerter:
                     "title": self._t("push_end_title"),
                     "message": self._t("push_end_message"),
                     "data": {"tag": PUSH_TAG},
+                },
+            )
+
+    # ------------------------------------------------------------ Moduswechsel
+    async def async_mode_changed(self, old_mode: str, new_mode: str) -> None:
+        """Kamera-Anlagen mitschalten und optionales Skript starten."""
+        target = {
+            "armed_home": self.opts.get(CONF_CAM_HOME),
+            "armed_away": self.opts.get(CONF_CAM_AWAY),
+            "armed_night": self.opts.get(CONF_CAM_NIGHT),
+            "disarmed": self.opts.get(CONF_CAM_OFF),
+        }.get(new_mode)
+        panels = list(self.opts.get(CONF_CAMERA_PANELS) or [])
+        if panels and target in CAM_SERVICE:
+            data: dict[str, Any] = {"entity_id": panels}
+            code = str(self.opts.get(CONF_CAMERA_CODE) or "")
+            if code:
+                data["code"] = code
+            await self._call("alarm_control_panel", CAM_SERVICE[target], data)
+
+        script = self.opts.get(CONF_MODE_SCRIPT)
+        if script:
+            await self._call(
+                "script",
+                "turn_on",
+                {
+                    "entity_id": script,
+                    "variables": {
+                        "old_mode": old_mode,
+                        "new_mode": new_mode,
+                        "old_mode_name": self._t(f"mode_{old_mode}"),
+                        "new_mode_name": self._t(f"mode_{new_mode}"),
+                    },
                 },
             )

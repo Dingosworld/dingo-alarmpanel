@@ -32,6 +32,14 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CAM_CHOICES,
+    CONF_CAM_AWAY,
+    CONF_CAM_HOME,
+    CONF_CAM_NIGHT,
+    CONF_CAM_OFF,
+    CONF_CAMERA_CODE,
+    CONF_CAMERA_PANELS,
+    CONF_MODE_SCRIPT,
     CONF_SOUND,
     CONF_SOUND_SECONDS,
     CONF_SPEAKER_VOLUME,
@@ -139,7 +147,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(
             step_id="init",
-            menu_options=["sensors", "locks", "lights", "speakers", "notify", "alarm", "general", "night", "save"],
+            menu_options=["sensors", "locks", "lights", "speakers", "notify", "alarm", "camera", "general", "night", "save"],
         )
 
     async def async_step_save(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -418,5 +426,41 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
         values = {k: v for k, v in self.opts.items() if v not in (None, "")}
         return self.async_show_form(
             step_id="speakers",
+            data_schema=self.add_suggested_values_to_schema(schema, values),
+        )
+
+    # ------------------------------------------ Kameraüberwachung / Moduswechsel
+    async def async_step_camera(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self.opts[CONF_CAMERA_PANELS] = list(user_input.get(CONF_CAMERA_PANELS, []))
+            for key in (CONF_CAM_HOME, CONF_CAM_AWAY, CONF_CAM_NIGHT, CONF_CAM_OFF):
+                self.opts[key] = user_input.get(key) or "none"
+            self.opts[CONF_CAMERA_CODE] = str(user_input.get(CONF_CAMERA_CODE) or "").strip()
+            self.opts[CONF_MODE_SCRIPT] = user_input.get(CONF_MODE_SCRIPT) or None
+            return await self.async_step_init()
+        own = [
+            st.entity_id
+            for st in self.hass.states.async_all("alarm_control_panel")
+            if st.entity_id.startswith("alarm_control_panel.dingo_alarmpanel")
+        ]
+        choice = SelectSelector(
+            SelectSelectorConfig(options=CAM_CHOICES, mode=SelectSelectorMode.DROPDOWN, translation_key="camera_mode")
+        )
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_CAMERA_PANELS): EntitySelector(
+                    EntitySelectorConfig(domain="alarm_control_panel", multiple=True, exclude_entities=own)
+                ),
+                vol.Required(CONF_CAM_HOME): choice,
+                vol.Required(CONF_CAM_AWAY): choice,
+                vol.Required(CONF_CAM_NIGHT): choice,
+                vol.Required(CONF_CAM_OFF): choice,
+                vol.Optional(CONF_CAMERA_CODE): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(CONF_MODE_SCRIPT): EntitySelector(EntitySelectorConfig(domain="script")),
+            }
+        )
+        values = {k: v for k, v in self.opts.items() if v not in (None, "")}
+        return self.async_show_form(
+            step_id="camera",
             data_schema=self.add_suggested_values_to_schema(schema, values),
         )

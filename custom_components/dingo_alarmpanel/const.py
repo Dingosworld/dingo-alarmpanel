@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_alarmpanel"
 NAME = "Dingo Alarmpanel"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -51,6 +51,21 @@ CONF_SPEAKER_VOLUME = "speaker_volume"  # Prozent
 CONF_SOUND = "sound"  # eigene Tondatei (leer = eingebauter Ton)
 CONF_SOUND_SECONDS = "sound_seconds"
 CONF_TTS_ENTITY = "tts_entity"  # Sprachdienst (optional)
+# Kameraüberwachung und Moduswechsel
+CONF_CAMERA_PANELS = "camera_panels"  # fremde alarm_control_panel (z. B. eufy HomeBase)
+CONF_CAMERA_CODE = "camera_code"
+CONF_CAM_HOME = "camera_home"
+CONF_CAM_AWAY = "camera_away"
+CONF_CAM_NIGHT = "camera_night"
+CONF_CAM_OFF = "camera_off"
+CAM_CHOICES = ["none", "disarmed", "armed_home", "armed_away", "armed_night"]
+CAM_SERVICE = {
+    "disarmed": "alarm_disarm",
+    "armed_home": "alarm_arm_home",
+    "armed_away": "alarm_arm_away",
+    "armed_night": "alarm_arm_night",
+}
+CONF_MODE_SCRIPT = "mode_script"
 SIREN_FILE = "dingo-alarm-siren.wav"
 SIREN_URL = f"/{DOMAIN}/{SIREN_FILE}"
 
@@ -84,6 +99,13 @@ def default_options() -> dict[str, Any]:
         CONF_SOUND: "",
         CONF_SOUND_SECONDS: 8,
         CONF_TTS_ENTITY: None,
+        CONF_CAMERA_PANELS: [],
+        CONF_CAMERA_CODE: "",
+        CONF_CAM_HOME: "armed_home",
+        CONF_CAM_AWAY: "armed_away",
+        CONF_CAM_NIGHT: "armed_home",
+        CONF_CAM_OFF: "disarmed",
+        CONF_MODE_SCRIPT: None,
     }
 
 

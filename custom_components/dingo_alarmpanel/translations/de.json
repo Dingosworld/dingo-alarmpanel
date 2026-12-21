@@ -22,6 +22,7 @@
           "speakers": "Lautsprecher (Alarmton und Ansage)",
           "notify": "Benachrichtigungen (Handys)",
           "alarm": "Alarmierung (Skript, Wiederholung, Sprachansage)",
+          "camera": "Kameraüberwachung und Moduswechsel",
           "general": "Allgemein (Code, Verzögerungen, Pause)",
           "night": "Nachtmodus",
           "save": "✅ Speichern und schließen"
@@ -142,6 +143,23 @@
           "notify_channel": "Unter diesem Kanal erscheinen die Nachrichten auf Android. Ton und Wichtigkeit stellst du am Handy ein."
         }
       },
+      "camera": {
+        "title": "Kameraüberwachung und Moduswechsel",
+        "description": "Andere Alarmanlagen (z. B. eine Kamera-Basisstation) schalten automatisch mit, wenn sich der Modus ändert.",
+        "data": {
+          "camera_panels": "Kamera-Anlagen",
+          "camera_home": "Bei Home",
+          "camera_away": "Bei Abwesend",
+          "camera_night": "Bei Nacht",
+          "camera_off": "Bei Aus",
+          "camera_code": "Code der Kamera-Anlage (optional)",
+          "mode_script": "Skript beim Moduswechsel (optional)"
+        },
+        "data_description": {
+          "camera_code": "Nur nötig, wenn die Kamera-Anlage zum Umschalten einen Code verlangt.",
+          "mode_script": "Bekommt die Variablen old_mode, new_mode, old_mode_name und new_mode_name."
+        }
+      },
       "general": {
         "title": "Allgemein",
         "data": {
@@ -183,6 +201,17 @@
     "error": {
       "window_incomplete": "Bitte beide Zeiten des Zeitfensters ausfüllen oder beide leer lassen.",
       "state_missing": "Bitte den Zustand eintragen."
+    }
+  },
+  "selector": {
+    "camera_mode": {
+      "options": {
+        "none": "Nicht ändern",
+        "disarmed": "Aus",
+        "armed_home": "Zuhause",
+        "armed_away": "Abwesend",
+        "armed_night": "Nacht"
+      }
     }
   },
   "exceptions": {

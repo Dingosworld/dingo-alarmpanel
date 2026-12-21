@@ -436,7 +436,10 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
         self._cancel_pause()
         self._clear_trigger()
         self._target = None
+        old_mode = self._mode
         self._mode = mode
+        if old_mode != mode:
+            self.hass.async_create_task(self._alerter.async_mode_changed(old_mode.value, mode.value))
         self._state = mode
         self._set_message(None)
         self._bypassed = set()
