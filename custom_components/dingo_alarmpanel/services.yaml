@@ -1,0 +1,29 @@
+pause:
+  target:
+    entity:
+      integration: dingo_alarmpanel
+      domain: alarm_control_panel
+  fields:
+    code:
+      required: false
+      selector:
+        text:
+          type: password
+
+resume:
+  target:
+    entity:
+      integration: dingo_alarmpanel
+      domain: alarm_control_panel
+
+cancel:
+  target:
+    entity:
+      integration: dingo_alarmpanel
+      domain: alarm_control_panel
+  fields:
+    code:
+      required: false
+      selector:
+        text:
+          type: password

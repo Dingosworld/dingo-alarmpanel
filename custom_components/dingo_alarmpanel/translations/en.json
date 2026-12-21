@@ -1,0 +1,148 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dingo Alarmpanel",
+        "description": "Creates the alarm system. Add sensors, locks and all settings afterwards via \"Configure\"."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Dingo Alarmpanel is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dingo Alarmpanel – Settings",
+        "description": "Choose a section. Changes are applied only with \"Save and close\".",
+        "menu_options": {
+          "sensors": "Sensors (windows, doors, motion)",
+          "locks": "Locks",
+          "general": "General (code, delays, pause)",
+          "night": "Night mode",
+          "save": "✅ Save and close"
+        }
+      },
+      "sensors": {
+        "title": "Sensors",
+        "description": "Configured: {count}",
+        "menu_options": {
+          "sensors_add": "Add sensors",
+          "sensors_edit": "Set monitoring (Away / Night)",
+          "sensors_remove": "Remove sensors",
+          "init": "Back"
+        }
+      },
+      "sensors_add": {
+        "title": "Add sensors",
+        "description": "Pick one or more sensors. New ones are monitored in Away, not at night. You can change that in the next step.",
+        "data": { "entities": "Sensors" }
+      },
+      "sensors_edit": {
+        "title": "Set monitoring",
+        "description": "Tick which sensors are monitored in which mode.",
+        "data": {
+          "away": "Monitor in Away",
+          "night": "Monitor at night"
+        }
+      },
+      "sensors_remove": {
+        "title": "Remove sensors",
+        "description": "Tick the sensors to remove from the alarm system.",
+        "data": { "entities": "Remove" }
+      },
+      "locks": {
+        "title": "Locks",
+        "description": "Configured: {count}",
+        "menu_options": {
+          "locks_add": "Add locks",
+          "locks_edit": "Set monitoring",
+          "locks_remove": "Remove locks",
+          "init": "Back"
+        }
+      },
+      "locks_add": {
+        "title": "Add locks",
+        "description": "Pick one or more locks. You set the options in the next step.",
+        "data": { "entities": "Locks" }
+      },
+      "locks_edit": {
+        "title": "Locks: set monitoring",
+        "description": "Unlocking counts as \"opened\" and triggers the alarm in monitored modes.",
+        "data": {
+          "away": "Monitor in Away",
+          "night": "Monitor at night",
+          "must_be_locked": "Must be locked for Away"
+        }
+      },
+      "locks_remove": {
+        "title": "Remove locks",
+        "description": "Tick the locks to remove from the alarm system.",
+        "data": { "entities": "Remove" }
+      },
+      "general": {
+        "title": "General",
+        "data": {
+          "code": "Code to disarm (empty = no code)",
+          "exit_delay": "Exit delay Away",
+          "entry_delay_away": "Alarm delay Away",
+          "entry_delay_night": "Alarm delay Night",
+          "pause_minutes": "Pause duration"
+        },
+        "data_description": {
+          "code": "Asked when disarming, pausing and cancelling.",
+          "exit_delay": "Away is armed only after this time.",
+          "entry_delay_away": "Time to cancel after a sensor opens, before the alarm goes off.",
+          "entry_delay_night": "Same as above, in night mode.",
+          "pause_minutes": "After this time the system is armed again automatically."
+        }
+      },
+      "night": {
+        "title": "Night mode",
+        "description": "Night is only started manually. Set here when it ends by itself. Afterwards the system switches to Home.",
+        "data": {
+          "night_manual_only": "End night only manually",
+          "night_end_time": "Night ends at",
+          "night_end_entity": "Night ends when this entity …",
+          "night_end_state": "… has this state",
+          "night_window_start": "Time window from",
+          "night_window_end": "Time window to"
+        },
+        "data_description": {
+          "night_manual_only": "If on, time and entity are ignored.",
+          "night_end_time": "Leave empty for no end by time.",
+          "night_end_entity": "For example the front door lock.",
+          "night_end_state": "For example unlocked or on.",
+          "night_window_start": "Optional: the entity ends the night only inside this window. Outside it counts as a normal trigger.",
+          "night_window_end": "Fill in both times or leave both empty."
+        }
+      }
+    },
+    "error": {
+      "window_incomplete": "Please fill in both times of the window or leave both empty.",
+      "state_missing": "Please enter the state."
+    }
+  },
+  "exceptions": {
+    "wrong_code": { "message": "Wrong code." },
+    "away_blocked": { "message": "Away not possible. Please first: {items}" },
+    "pause_not_possible": { "message": "Pause is only possible in Away or Night." },
+    "nothing_to_cancel": { "message": "No countdown is running." }
+  },
+  "services": {
+    "pause": {
+      "name": "Pause",
+      "description": "Suspends monitoring for the configured time (Away and Night only).",
+      "fields": { "code": { "name": "Code", "description": "Only needed if a code is set." } }
+    },
+    "resume": {
+      "name": "End pause",
+      "description": "Ends the pause immediately."
+    },
+    "cancel": {
+      "name": "Cancel",
+      "description": "Cancels the exit or alarm delay.",
+      "fields": { "code": { "name": "Code", "description": "Only needed if a code is set." } }
+    }
+  }
+}

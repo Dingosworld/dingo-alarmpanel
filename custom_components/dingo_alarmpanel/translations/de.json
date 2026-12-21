@@ -1,0 +1,148 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dingo Alarmpanel",
+        "description": "Legt die Alarmanlage an. Sensoren, Schlösser und alle Einstellungen trägst du danach über \"Konfigurieren\" ein."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Dingo Alarmpanel ist schon eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dingo Alarmpanel – Einstellungen",
+        "description": "Wähle einen Bereich. Änderungen werden erst mit \"Speichern und schließen\" übernommen.",
+        "menu_options": {
+          "sensors": "Sensoren (Fenster, Türen, Bewegung)",
+          "locks": "Schlösser",
+          "general": "Allgemein (Code, Verzögerungen, Pause)",
+          "night": "Nachtmodus",
+          "save": "✅ Speichern und schließen"
+        }
+      },
+      "sensors": {
+        "title": "Sensoren",
+        "description": "Eingetragen: {count}",
+        "menu_options": {
+          "sensors_add": "Sensoren hinzufügen",
+          "sensors_edit": "Überwachung festlegen (Abwesend / Nacht)",
+          "sensors_remove": "Sensoren entfernen",
+          "init": "Zurück"
+        }
+      },
+      "sensors_add": {
+        "title": "Sensoren hinzufügen",
+        "description": "Wähle einen oder mehrere Sensoren. Neue werden zuerst bei Abwesend überwacht, nachts nicht. Das legst du im nächsten Schritt fest.",
+        "data": { "entities": "Sensoren" }
+      },
+      "sensors_edit": {
+        "title": "Überwachung festlegen",
+        "description": "Hake an, welche Sensoren in welchem Modus überwacht werden.",
+        "data": {
+          "away": "Bei Abwesend überwachen",
+          "night": "Nachts überwachen"
+        }
+      },
+      "sensors_remove": {
+        "title": "Sensoren entfernen",
+        "description": "Hake an, welche Sensoren aus der Alarmanlage entfernt werden.",
+        "data": { "entities": "Entfernen" }
+      },
+      "locks": {
+        "title": "Schlösser",
+        "description": "Eingetragen: {count}",
+        "menu_options": {
+          "locks_add": "Schlösser hinzufügen",
+          "locks_edit": "Überwachung festlegen",
+          "locks_remove": "Schlösser entfernen",
+          "init": "Zurück"
+        }
+      },
+      "locks_add": {
+        "title": "Schlösser hinzufügen",
+        "description": "Wähle ein oder mehrere Schlösser. Die Einstellungen legst du im nächsten Schritt fest.",
+        "data": { "entities": "Schlösser" }
+      },
+      "locks_edit": {
+        "title": "Schlösser: Überwachung festlegen",
+        "description": "Aufschließen gilt als \"geöffnet\" und löst in überwachten Modi Alarm aus.",
+        "data": {
+          "away": "Bei Abwesend überwachen",
+          "night": "Nachts überwachen",
+          "must_be_locked": "Muss für Abwesend verschlossen sein"
+        }
+      },
+      "locks_remove": {
+        "title": "Schlösser entfernen",
+        "description": "Hake an, welche Schlösser aus der Alarmanlage entfernt werden.",
+        "data": { "entities": "Entfernen" }
+      },
+      "general": {
+        "title": "Allgemein",
+        "data": {
+          "code": "Code zum Ausschalten (leer = kein Code)",
+          "exit_delay": "Einschaltverzögerung Abwesend",
+          "entry_delay_away": "Alarmverzögerung Abwesend",
+          "entry_delay_night": "Alarmverzögerung Nacht",
+          "pause_minutes": "Dauer der Pause"
+        },
+        "data_description": {
+          "code": "Wird beim Ausschalten, Pausieren und Abbrechen abgefragt.",
+          "exit_delay": "So lange nach dem Einschalten wird Abwesend erst scharf.",
+          "entry_delay_away": "So lange nach dem Auslösen hast du Zeit zum Abbrechen, bevor Alarm kommt.",
+          "entry_delay_night": "Wie oben, aber im Nachtmodus.",
+          "pause_minutes": "Nach dieser Zeit ist die Anlage automatisch wieder scharf."
+        }
+      },
+      "night": {
+        "title": "Nachtmodus",
+        "description": "Nacht startet nur von Hand. Hier legst du fest, wann sie von selbst endet. Danach springt die Anlage auf Home.",
+        "data": {
+          "night_manual_only": "Nacht nur per Schalter beenden",
+          "night_end_time": "Nacht endet um",
+          "night_end_entity": "Nacht endet, wenn diese Entität …",
+          "night_end_state": "… diesen Zustand hat",
+          "night_window_start": "Zeitfenster von",
+          "night_window_end": "Zeitfenster bis"
+        },
+        "data_description": {
+          "night_manual_only": "Wenn an, gelten Uhrzeit und Entität nicht.",
+          "night_end_time": "Leer lassen für kein Ende per Uhrzeit.",
+          "night_end_entity": "Zum Beispiel die Haustür (Schloss).",
+          "night_end_state": "Zum Beispiel unlocked (aufgeschlossen) oder on.",
+          "night_window_start": "Optional: Die Entität beendet die Nacht nur in diesem Zeitfenster. Außerhalb gilt sie als normaler Auslöser.",
+          "night_window_end": "Beide Zeiten ausfüllen oder beide leer lassen."
+        }
+      }
+    },
+    "error": {
+      "window_incomplete": "Bitte beide Zeiten des Zeitfensters ausfüllen oder beide leer lassen.",
+      "state_missing": "Bitte den Zustand eintragen."
+    }
+  },
+  "exceptions": {
+    "wrong_code": { "message": "Falscher Code." },
+    "away_blocked": { "message": "Abwesend nicht möglich. Bitte erst erledigen: {items}" },
+    "pause_not_possible": { "message": "Pause geht nur bei Abwesend oder Nacht." },
+    "nothing_to_cancel": { "message": "Gerade läuft kein Countdown." }
+  },
+  "services": {
+    "pause": {
+      "name": "Pause",
+      "description": "Setzt die Überwachung für die eingestellte Zeit aus (nur Abwesend und Nacht).",
+      "fields": { "code": { "name": "Code", "description": "Nur nötig, wenn ein Code eingestellt ist." } }
+    },
+    "resume": {
+      "name": "Pause beenden",
+      "description": "Beendet die Pause sofort."
+    },
+    "cancel": {
+      "name": "Abbrechen",
+      "description": "Bricht die Einschalt- oder Alarmverzögerung ab.",
+      "fields": { "code": { "name": "Code", "description": "Nur nötig, wenn ein Code eingestellt ist." } }
+    }
+  }
+}

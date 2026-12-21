@@ -1,0 +1,36 @@
+# Dingo Alarmpanel
+
+Universelle Alarmanlage für Home Assistant mit den Modi **Home, Abwesend, Nacht, Aus**.
+Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
+
+*English below.*
+
+## Stand: Version 0.1.0 (Kern)
+
+- Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
+- **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
+- **Abwesend** lässt sich nur einschalten, wenn alles zu ist. Sonst gibt es eine Meldung mit der Liste.
+- **Nacht** startet nur von Hand. Sie endet optional per Uhrzeit oder Entität (mit Zeitfenster) oder nur per Schalter. Danach geht die Anlage auf Home.
+- Sensoren, die beim Einschalten offen sind, werden erst überwacht, wenn sie geschlossen sind.
+- Wechselt ein Sensor von „nicht erreichbar“ auf „offen“, gibt es keinen Alarm.
+- **Einschaltverzögerung**, **Alarmverzögerung** (getrennt für Abwesend und Nacht) und **Pause**.
+- Optional ein **Code** zum Ausschalten.
+- Ereignis `dingo_alarmpanel_triggered` bei Alarm.
+
+Geplant: Alarmierung (Lichter, Handys, Skript), Kameraüberwachung (anderes Alarm-Panel mitschalten), Skript beim Moduswechsel, eigene Dashboard-Karte.
+
+## Dienste
+
+| Dienst | Wirkung |
+|---|---|
+| `dingo_alarmpanel.pause` | Überwachung für die eingestellte Zeit aussetzen |
+| `dingo_alarmpanel.resume` | Pause sofort beenden |
+| `dingo_alarmpanel.cancel` | Einschalt- oder Alarmverzögerung abbrechen |
+
+---
+
+## English
+
+Universal alarm system for Home Assistant with the modes **Home, Away, Night, Off**, configured entirely in the UI.
+Sensors and locks per mode, arming checks, exit and alarm delays, pause, flexible night end, optional code.
+Alerting, camera panel sync and a custom dashboard card are planned.
