@@ -32,6 +32,11 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CONF_SOUND,
+    CONF_SOUND_SECONDS,
+    CONF_SPEAKER_VOLUME,
+    CONF_SPEAKERS,
+    CONF_TTS_ENTITY,
     CONF_ALARM_SCRIPT,
     CONF_LIGHTS,
     CONF_MAX_MINUTES,
@@ -134,7 +139,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(
             step_id="init",
-            menu_options=["sensors", "locks", "lights", "notify", "alarm", "general", "night", "save"],
+            menu_options=["sensors", "locks", "lights", "speakers", "notify", "alarm", "general", "night", "save"],
         )
 
     async def async_step_save(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -385,5 +390,33 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
         values = {k: v for k, v in self.opts.items() if v not in (None, "")}
         return self.async_show_form(
             step_id="alarm",
+            data_schema=self.add_suggested_values_to_schema(schema, values),
+        )
+
+    # ------------------------------------------------------------- Lautsprecher
+    async def async_step_speakers(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self.opts[CONF_SPEAKERS] = list(user_input.get(CONF_SPEAKERS, []))
+            self.opts[CONF_SPEAKER_VOLUME] = int(user_input[CONF_SPEAKER_VOLUME])
+            self.opts[CONF_SOUND] = str(user_input.get(CONF_SOUND) or "").strip()
+            self.opts[CONF_SOUND_SECONDS] = int(user_input[CONF_SOUND_SECONDS])
+            self.opts[CONF_TTS_ENTITY] = user_input.get(CONF_TTS_ENTITY) or None
+            return await self.async_step_init()
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_SPEAKERS): EntitySelector(
+                    EntitySelectorConfig(domain="media_player", multiple=True)
+                ),
+                vol.Required(CONF_SPEAKER_VOLUME): NumberSelector(
+                    NumberSelectorConfig(min=0, max=100, step=5, unit_of_measurement="%", mode=NumberSelectorMode.SLIDER)
+                ),
+                vol.Optional(CONF_SOUND): TextSelector(),
+                vol.Required(CONF_SOUND_SECONDS): _seconds(120),
+                vol.Optional(CONF_TTS_ENTITY): EntitySelector(EntitySelectorConfig(domain="tts")),
+            }
+        )
+        values = {k: v for k, v in self.opts.items() if v not in (None, "")}
+        return self.async_show_form(
+            step_id="speakers",
             data_schema=self.add_suggested_values_to_schema(schema, values),
         )

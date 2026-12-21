@@ -5,7 +5,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
 *English below.*
 
-## Stand: Version 0.3.0
+## Stand: Version 0.4.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -17,6 +17,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 - Optional ein **Code** zum Ausschalten.
 - Ereignis `dingo_alarmpanel_triggered` bei Alarm.
 - **Alarmierung**: gewählte Lichter an (bleiben an), Push an gewählte Handys (nachts optional nur an Anwesende), optional laute Sprachansage (Android), optional eigenes Skript mit den Variablen `mode`, `mode_name`, `trigger_source`, `trigger_entity`, `message`, `round`. Wiederholung in einstellbarem Abstand bis zum Ausschalten oder bis zur Höchstdauer. Beim Ausschalten kommt "Alarm beendet".
+- **Lautsprecher**: beliebige media_player spielen bei Alarm einen Ton (eingebauter Sirenenton oder eigene Datei, z. B. `/local/alarm.mp3`) in einstellbarer Lautstärke, danach optional eine Ansage über einen TTS-Dienst. Die alte Lautstärke wird danach wiederhergestellt. Für Alexa-Geräte besser das Skript nutzen.
 
 **Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Zeigt Modus, vier Tasten, Pause, Countdown mit Abbrechen, Hinweise, offene Sensoren und im Alarm eine rote Ansicht. Farben im Karten-Editor änderbar.
 

@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, VERSION, default_options
+from .const import DOMAIN, SIREN_FILE, SIREN_URL, VERSION, default_options
 
 PLATFORMS: list[Platform] = [Platform.ALARM_CONTROL_PANEL]
 
@@ -31,7 +31,10 @@ def get_options(entry: ConfigEntry) -> dict[str, Any]:
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Einmalig: Dashboard-Karte bereitstellen und in jede Oberfläche laden."""
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL, str(Path(__file__).parent / "frontend" / CARD_FILE), False)]
+        [
+            StaticPathConfig(CARD_URL, str(Path(__file__).parent / "frontend" / CARD_FILE), False),
+            StaticPathConfig(SIREN_URL, str(Path(__file__).parent / "frontend" / SIREN_FILE), True),
+        ]
     )
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
     return True

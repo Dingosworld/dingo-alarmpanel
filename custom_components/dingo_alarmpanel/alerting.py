@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
     CONF_ALARM_SCRIPT,
@@ -15,11 +17,17 @@ from .const import (
     CONF_NOTIFY_CHANNEL,
     CONF_NOTIFY_NIGHT_HOME_ONLY,
     CONF_NOTIFY_TTS,
+    CONF_SOUND,
+    CONF_SOUND_SECONDS,
+    CONF_SPEAKER_VOLUME,
+    CONF_SPEAKERS,
+    CONF_TTS_ENTITY,
     KEY_PERSON,
     KEY_SERVICE,
     NAME,
     NOTIFY_ID_ALARM,
     PUSH_TAG,
+    SIREN_URL,
     text,
 )
 
@@ -32,6 +40,8 @@ class Alerter:
     def __init__(self, hass: HomeAssistant, opts: dict[str, Any]) -> None:
         self.hass = hass
         self.opts = opts
+        self._volumes: dict[str, float] = {}
+        self._speaker_task: asyncio.Task | None = None
 
     def _t(self, key: str, **kwargs: Any) -> str:
         return text(self.hass.config.language, key, **kwargs)
@@ -58,9 +68,76 @@ class Alerter:
             out.append(service)
         return out
 
+    # ------------------------------------------------------------ Lautsprecher
+    def _sound_url(self) -> str:
+        """Eigene Tondatei oder eingebauter Ton, als Adresse, die Lautsprecher abrufen können."""
+        sound = str(self.opts.get(CONF_SOUND) or "").strip() or SIREN_URL
+        if sound.startswith(("http://", "https://", "media-source://")):
+            return sound
+        if not sound.startswith("/"):
+            sound = "/" + sound
+        try:
+            base = get_url(self.hass, prefer_external=False, allow_cloud=False)
+        except NoURLAvailableError:
+            return sound
+        return base.rstrip("/") + sound
+
+    def _save_volumes(self) -> None:
+        self._volumes = {}
+        for ent in self.opts.get(CONF_SPEAKERS) or []:
+            st = self.hass.states.get(ent)
+            vol = st.attributes.get("volume_level") if st else None
+            if isinstance(vol, (int, float)):
+                self._volumes[ent] = float(vol)
+
+    async def _speaker_round(self, source: str) -> None:
+        speakers = list(self.opts.get(CONF_SPEAKERS) or [])
+        volume = max(0, min(100, int(self.opts.get(CONF_SPEAKER_VOLUME, 80)))) / 100
+        await self._call("media_player", "volume_set", {"entity_id": speakers, "volume_level": volume})
+        await self._call(
+            "media_player",
+            "play_media",
+            {"entity_id": speakers, "media_content_id": self._sound_url(), "media_content_type": "music"},
+        )
+        tts = self.opts.get(CONF_TTS_ENTITY)
+        if tts:
+            await asyncio.sleep(max(0, int(self.opts.get(CONF_SOUND_SECONDS, 8))))
+            await self._call(
+                "tts",
+                "speak",
+                {
+                    "entity_id": tts,
+                    "media_player_entity_id": speakers,
+                    "message": self._t("push_tts", name=source),
+                    "cache": True,
+                },
+            )
+
+    def _start_speakers(self, source: str) -> None:
+        if not self.opts.get(CONF_SPEAKERS):
+            return
+        if self._speaker_task and not self._speaker_task.done():
+            return  # vorige Runde läuft noch
+        self._speaker_task = self.hass.async_create_background_task(
+            self._speaker_round(source), "dingo_alarmpanel_speakers"
+        )
+
+    async def _stop_speakers(self) -> None:
+        if self._speaker_task and not self._speaker_task.done():
+            self._speaker_task.cancel()
+        self._speaker_task = None
+        speakers = list(self.opts.get(CONF_SPEAKERS) or [])
+        if not speakers:
+            return
+        await self._call("media_player", "media_stop", {"entity_id": speakers})
+        for ent, vol in self._volumes.items():
+            await self._call("media_player", "volume_set", {"entity_id": ent, "volume_level": vol})
+        self._volumes = {}
+
     # ------------------------------------------------------------------ Start
     async def async_start(self, mode: str, source: str, entity: str | None) -> None:
         """Einmalig beim Auslösen: Lichter an und Dauer-Hinweis in HA."""
+        self._save_volumes()
         lights = self.opts.get(CONF_LIGHTS) or []
         if lights:
             await self._call("homeassistant", "turn_on", {"entity_id": lights})
@@ -116,6 +193,8 @@ class Alerter:
                 },
             )
 
+        self._start_speakers(source)
+
         script = self.opts.get(CONF_ALARM_SCRIPT)
         if script:
             await self._call(
@@ -138,6 +217,7 @@ class Alerter:
     async def async_end(self, mode: str) -> None:
         """Alarm aus: Meldung auf den Handys ersetzen, Dauer-Hinweis entfernen. Lichter bleiben an."""
         persistent_notification.async_dismiss(self.hass, NOTIFY_ID_ALARM)
+        await self._stop_speakers()
         for target in self._targets(mode):
             domain, _, service = target.partition(".")
             if not service:

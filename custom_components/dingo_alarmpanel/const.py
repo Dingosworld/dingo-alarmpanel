@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_alarmpanel"
 NAME = "Dingo Alarmpanel"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -45,6 +45,15 @@ CONF_ALARM_SCRIPT = "alarm_script"
 CONF_REPEAT_SECONDS = "repeat_seconds"
 CONF_MAX_MINUTES = "max_minutes"
 
+# Lautsprecher
+CONF_SPEAKERS = "speakers"  # media_player-Entitäten
+CONF_SPEAKER_VOLUME = "speaker_volume"  # Prozent
+CONF_SOUND = "sound"  # eigene Tondatei (leer = eingebauter Ton)
+CONF_SOUND_SECONDS = "sound_seconds"
+CONF_TTS_ENTITY = "tts_entity"  # Sprachdienst (optional)
+SIREN_FILE = "dingo-alarm-siren.wav"
+SIREN_URL = f"/{DOMAIN}/{SIREN_FILE}"
+
 
 def default_options() -> dict[str, Any]:
     """Grundwerte für alle Einstellungen."""
@@ -70,6 +79,11 @@ def default_options() -> dict[str, Any]:
         CONF_ALARM_SCRIPT: None,
         CONF_REPEAT_SECONDS: 30,
         CONF_MAX_MINUTES: 0,
+        CONF_SPEAKERS: [],
+        CONF_SPEAKER_VOLUME: 80,
+        CONF_SOUND: "",
+        CONF_SOUND_SECONDS: 8,
+        CONF_TTS_ENTITY: None,
     }
 
 

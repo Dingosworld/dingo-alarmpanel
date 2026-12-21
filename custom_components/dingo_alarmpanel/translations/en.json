@@ -19,6 +19,7 @@
           "sensors": "Sensors (windows, doors, motion)",
           "locks": "Locks",
           "lights": "Lights (turned on on alarm)",
+          "speakers": "Speakers (alarm sound and announcement)",
           "notify": "Notifications (phones)",
           "alarm": "Alerting (script, repeat, voice)",
           "general": "General (code, delays, pause)",
@@ -87,6 +88,22 @@
         "title": "Lights",
         "description": "These lights or switches are turned on on alarm and stay on afterwards.",
         "data": { "lights": "Lights" }
+      },
+      "speakers": {
+        "title": "Speakers",
+        "description": "On alarm these speakers play the alarm sound followed by the announcement. Alexa devices usually do not play external sounds, use the script under Alerting for them.",
+        "data": {
+          "speakers": "Speakers",
+          "speaker_volume": "Volume",
+          "sound": "Custom sound file (optional)",
+          "sound_seconds": "Sound length",
+          "tts_entity": "Text-to-speech for the announcement (optional)"
+        },
+        "data_description": {
+          "sound": "Empty = built-in siren. Otherwise e.g. /local/alarm.mp3 (www folder) or a URL.",
+          "sound_seconds": "Time to wait before the announcement.",
+          "tts_entity": "Empty = no announcement, sound only. The previous volume is restored after the alarm."
+        }
       },
       "notify": {
         "title": "Notifications",

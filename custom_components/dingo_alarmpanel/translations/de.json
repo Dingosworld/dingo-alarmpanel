@@ -19,6 +19,7 @@
           "sensors": "Sensoren (Fenster, Türen, Bewegung)",
           "locks": "Schlösser",
           "lights": "Lichter (gehen bei Alarm an)",
+          "speakers": "Lautsprecher (Alarmton und Ansage)",
           "notify": "Benachrichtigungen (Handys)",
           "alarm": "Alarmierung (Skript, Wiederholung, Sprachansage)",
           "general": "Allgemein (Code, Verzögerungen, Pause)",
@@ -87,6 +88,22 @@
         "title": "Lichter",
         "description": "Diese Lichter oder Schalter gehen bei Alarm an und bleiben danach an.",
         "data": { "lights": "Lichter" }
+      },
+      "speakers": {
+        "title": "Lautsprecher",
+        "description": "Bei Alarm spielen diese Lautsprecher den Alarmton und danach die Ansage. Alexa-Geräte spielen fremde Töne meist nicht ab, dafür das Skript unter Alarmierung nutzen.",
+        "data": {
+          "speakers": "Lautsprecher",
+          "speaker_volume": "Lautstärke",
+          "sound": "Eigene Tondatei (optional)",
+          "sound_seconds": "Länge des Tons",
+          "tts_entity": "Sprachdienst für die Ansage (optional)"
+        },
+        "data_description": {
+          "sound": "Leer = eingebauter Sirenenton. Sonst z. B. /local/alarm.mp3 (Ordner www) oder eine Adresse.",
+          "sound_seconds": "So lange wird gewartet, bevor die Ansage kommt.",
+          "tts_entity": "Leer = keine Ansage, nur der Ton. Die alte Lautstärke wird nach dem Alarm wiederhergestellt."
+        }
       },
       "notify": {
         "title": "Benachrichtigungen",
