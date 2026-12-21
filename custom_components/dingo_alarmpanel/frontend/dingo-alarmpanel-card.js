@@ -4,7 +4,8 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.3.1";
+const CARD_VERSION = "0.4.0";
+const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
   color_home: "#7FD1AE",
@@ -116,6 +117,7 @@ class DingoAlarmpanelCard extends HTMLElement {
       schema: [
         { name: "entity", required: true, selector: { entity: { domain: "alarm_control_panel", integration: "dingo_alarmpanel" } } },
         { name: "name", selector: { text: {} } },
+        { name: "show_logo", selector: { boolean: {} } },
         { name: "show_all_sensors", selector: { boolean: {} } },
         {
           type: "expandable",
@@ -135,6 +137,7 @@ class DingoAlarmpanelCard extends HTMLElement {
         ({
           entity: "Alarmpanel",
           name: "Überschrift (Standard: Sicherheit) / Title",
+          show_logo: "Logo im Kopf zeigen / Show logo",
           show_all_sensors: "Liste aller Sensoren anzeigen / Show all sensors",
           color_home: "Farbe Home (#7FD1AE)",
           color_away: "Farbe Abwesend (#7FB8E6)",
@@ -148,7 +151,7 @@ class DingoAlarmpanelCard extends HTMLElement {
 
   setConfig(config) {
     if (!config || !config.entity) throw new Error("entity fehlt / entity missing");
-    this._config = { ...DEFAULT_COLORS, ...config };
+    this._config = { ...DEFAULT_COLORS, show_logo: true, ...config };
     this._lastKey = "";
     this._render();
   }
@@ -363,12 +366,13 @@ class DingoAlarmpanelCard extends HTMLElement {
     }
 
     const title = this._config.name || this._t("title");
+    const logo = this._config.show_logo === false ? "" : `<img class="logo" src="${esc(this._config.logo || LOGO_URL)}" alt="">`;
 
     this.shadowRoot.innerHTML = `
       <style>${this._css()}</style>
       <ha-card class="${triggered ? "is-alarm" : ""} ${pending ? "is-pending" : ""}" style="--accent:${accent};--gold:${gold}">
         <div class="hero">
-          <div class="htitle">${esc(title)}</div>
+          <div class="brand">${logo}<div class="htitle">${esc(title)}</div></div>
           <div class="pill">${esc(pill)}</div>
         </div>
         <div class="mid">
@@ -453,6 +457,8 @@ class DingoAlarmpanelCard extends HTMLElement {
         padding: 14px 18px;
         display:flex; align-items:center; justify-content:space-between; gap:12px;
       }
+      .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+      .logo { width:30px; height:30px; flex:none; object-fit:contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
       .htitle { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
       .pill { font-size: 11.5px; padding: 4px 11px; border-radius: 999px; color: var(--accent);
         background: color-mix(in srgb, var(--accent) 16%, transparent);

@@ -5,9 +5,11 @@
 Universelle Alarmanlage für Home Assistant mit den Modi **Home, Abwesend, Nacht, Aus**.
 Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
+![Dingo Alarmpanel Karte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/karte.png)
+
 *English below.*
 
-## Stand: Version 0.6.2
+## Stand: Version 0.6.3
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -23,7 +25,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 - **Kameraüberwachung**: andere Alarmanlagen (z. B. eufy HomeBase) schalten je Modus mit (einstellbar: Nicht ändern, Aus, Zuhause, Abwesend, Nacht; optional mit Code).
 - **Skript beim Moduswechsel** (optional) mit den Variablen `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`.
 
-**Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Ab 0.6.0 mit blauem Kopf, großem Knopf in der Mitte und einer Modusleiste. Der Rand leuchtet in der Modusfarbe, im Alarm rot und pulsierend. Der große Knopf schaltet von Abwesend oder Nacht auf Home, bricht das Einschalten ab und quittiert einen Alarm (danach Home). Dazu Pause, offene Sensoren und Hinweise. Überschrift und Farben sind im Karten-Editor änderbar.
+**Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Ab 0.6.0 mit blauem Kopf, großem Knopf in der Mitte und einer Modusleiste. Der Rand leuchtet in der Modusfarbe, im Alarm rot und pulsierend. Der große Knopf schaltet von Abwesend oder Nacht auf Home, bricht das Einschalten ab und quittiert einen Alarm (danach Home). Dazu Pause, offene Sensoren und Hinweise. Oben links sitzt das Dingo-Logo (im Editor abschaltbar). Überschrift und Farben sind im Karten-Editor änderbar.
 
 ```yaml
 type: custom:dingo-alarmpanel-card
@@ -46,4 +48,4 @@ show_all_sensors: true
 
 Universal alarm system for Home Assistant with the modes **Home, Away, Night, Off**, configured entirely in the UI.
 Sensors and locks per mode, arming checks, exit and alarm delays, pause, flexible night end, optional code.
-Alerting, camera panel sync and a custom dashboard card are planned.
+Alerting (lights, phone push with optional loud TTS, speakers with built-in siren, custom script, repeat until disarmed), camera panel sync per mode, a mode-change script and its own dashboard card (blue header with logo, large action button, mode bar, border in mode colour, pulsing red on alarm).

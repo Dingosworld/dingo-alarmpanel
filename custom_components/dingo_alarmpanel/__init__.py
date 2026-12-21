@@ -21,6 +21,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CARD_FILE = "dingo-alarmpanel-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILE}"
+LOGO_URL = f"/{DOMAIN}/logo.png"
 
 
 def get_options(entry: ConfigEntry) -> dict[str, Any]:
@@ -34,6 +35,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [
             StaticPathConfig(CARD_URL, str(Path(__file__).parent / "frontend" / CARD_FILE), False),
             StaticPathConfig(SIREN_URL, str(Path(__file__).parent / "frontend" / SIREN_FILE), True),
+            StaticPathConfig(LOGO_URL, str(Path(__file__).parent / "brand" / "icon.png"), False),
         ]
     )
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")

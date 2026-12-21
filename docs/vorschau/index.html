@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- Vorschau der Karte mit Testdaten (für README-Bilder).
+     Rendern: msedge --headless=new --allow-file-access-from-files --window-size=1600,500 --screenshot=karte.png index.html -->
+<html><head><meta charset="utf-8">
+<style>
+  body { margin:0; background:#0E0F12; font-family: Roboto, "Segoe UI", system-ui, sans-serif; }
+  .grid { display:grid; grid-template-columns: repeat(4, 360px); gap: 28px; padding: 32px; justify-content:center; }
+  .cap { color:#8C8F96; font-size:13px; text-align:center; margin-top:10px; }
+</style>
+<script type="module">
+  import * as mdi from "https://cdn.jsdelivr.net/npm/@mdi/js@7.4.47/mdi.js";
+  const camel = (n) => "mdi" + n.replace("mdi:", "").split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("");
+  customElements.define("ha-card", class extends HTMLElement { connectedCallback() { this.style.display = "block"; } });
+  customElements.define("ha-icon", class extends HTMLElement {
+    static get observedAttributes() { return ["icon"]; }
+    connectedCallback() { this._draw(); }
+    attributeChangedCallback() { this._draw(); }
+    _draw() {
+      const p = mdi[camel(this.getAttribute("icon") || "")] || "";
+      this.style.display = "inline-flex";
+      this.innerHTML = `<svg viewBox="0 0 24 24" style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)"><path fill="currentColor" d="${p}"/></svg>`;
+    }
+  });
+  await import("../../custom_components/dingo_alarmpanel/frontend/dingo-alarmpanel-card.js");
+
+  const sensors = [
+    ["Haustür", 1, 1], ["Terrasse", 1, 1], ["Fenster Küche", 1, 1], ["Fenster Wohnzimmer", 1, 1], ["Garagentor", 1, 1],
+    ["Fenster Bad", 1, 0], ["Fenster Schlafzimmer", 1, 0], ["Fenster Kinderzimmer", 1, 0], ["Vorratsraum", 1, 1], ["Schuppen", 1, 1],
+  ].map(([name, away, night]) => ({ name, away: !!away, night: !!night, open: false, unavailable: false }));
+  const soon = (s) => new Date(Date.now() + s * 1000).toISOString();
+  const base = { sensor_list: sensors, open_sensors: [], pause_minutes: 10, code_required: false };
+  const cases = [
+    ["armed_night", { ...base, base_mode: "armed_night" }, "Nacht"],
+    ["armed_away", { ...base, base_mode: "armed_away", paused: true, pause_until: soon(452) }, "Abwesend mit Pause"],
+    ["armed_home", { ...base, base_mode: "armed_home", open_sensors: ["Fenster Bad"] }, "Home, ein Fenster offen"],
+    ["triggered", { ...base, base_mode: "armed_away", trigger_source: "Terrasse" }, "Alarm"],
+  ];
+  const grid = document.querySelector(".grid");
+  for (const [state, attributes, cap] of cases) {
+    const wrap = document.createElement("div");
+    const card = document.createElement("dingo-alarmpanel-card");
+    card.setConfig({ entity: "alarm_control_panel.dingo_alarmpanel", logo: "../../custom_components/dingo_alarmpanel/brand/icon.png" });
+    card.hass = { language: "de", locale: { language: "de" }, states: { "alarm_control_panel.dingo_alarmpanel": { state, attributes, last_updated: state } }, callService: async () => {} };
+    wrap.append(card);
+    const c = document.createElement("div"); c.className = "cap"; c.textContent = cap; wrap.append(c);
+    grid.append(wrap);
+  }
+</script></head>
+<body><div class="grid"></div></body></html>
