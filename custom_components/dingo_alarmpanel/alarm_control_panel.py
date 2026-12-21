@@ -548,6 +548,9 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
         if not new_open:
             # Geschlossen: ab jetzt wieder normal überwacht.
             self._bypassed.discard(entity_id)
+            if self._message_key in ("still_open", "pause_over"):
+                rest = [self._name(e) for e in sorted(self._bypassed)]
+                self._set_message(self._message_key if rest else None, rest)
             self.async_write_ha_state()
             return
 
