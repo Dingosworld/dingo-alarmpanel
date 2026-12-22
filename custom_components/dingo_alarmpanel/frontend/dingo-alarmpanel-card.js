@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.6.0";
+const CARD_VERSION = "0.7.0";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
@@ -134,41 +134,12 @@ class DingoAlarmpanelCard extends HTMLElement {
     return { entity: found || "alarm_control_panel.dingo_alarmpanel" };
   }
 
-  static getConfigForm() {
-    return {
-      schema: [
-        { name: "entity", required: true, selector: { entity: { domain: "alarm_control_panel", integration: "dingo_alarmpanel" } } },
-        { name: "name", selector: { text: {} } },
-        { name: "show_logo", selector: { boolean: {} } },
-        { name: "show_all_sensors", selector: { boolean: {} } },
-        {
-          type: "expandable",
-          name: "",
-          title: "Farben / Colors",
-          schema: [
-            { name: "color_home", selector: { text: {} } },
-            { name: "color_away", selector: { text: {} } },
-            { name: "color_night", selector: { text: {} } },
-            { name: "color_off", selector: { text: {} } },
-            { name: "color_alarm", selector: { text: {} } },
-            { name: "color_gold", selector: { text: {} } },
-          ],
-        },
-      ],
-      computeLabel: (s) =>
-        ({
-          entity: "Alarmpanel",
-          name: "Überschrift (Standard: Sicherheit) / Title",
-          show_logo: "Logo im Kopf zeigen / Show logo",
-          show_all_sensors: "Liste aller Sensoren anzeigen / Show all sensors",
-          color_home: "Farbe Home (#7FD1AE)",
-          color_away: "Farbe Abwesend (#7FB8E6)",
-          color_night: "Farbe Nacht (#A99BFF)",
-          color_off: "Farbe Aus (#E0795B)",
-          color_alarm: "Farbe Alarm (#E5484D)",
-          color_gold: "Akzent / Accent (#E8B04B)",
-        }[s.name] ?? s.name),
-    };
+  // Editor erst laden, wenn jemand die Karte bearbeitet (gleiche Version wie die Karte)
+  static async getConfigElement() {
+    const url = new URL("dingo-alarmpanel-editor.js", import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    await import(url.href);
+    return document.createElement("dingo-alarmpanel-card-editor");
   }
 
   setConfig(config) {

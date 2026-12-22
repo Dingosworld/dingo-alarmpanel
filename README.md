@@ -3,13 +3,13 @@
 # Dingo Alarmpanel
 
 Universelle Alarmanlage für Home Assistant mit den Modi **Home, Abwesend, Nacht, Aus**.
-Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
+Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus der Karte oder unter Geräte & Dienste.
 
 ![Dingo Alarmpanel Karte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/karte.png)
 
 *English below.*
 
-## Stand: Version 0.8.1
+## Stand: Version 0.9.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -26,6 +26,8 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 - **Skript beim Moduswechsel** (optional) mit den Variablen `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`.
 
 **Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Ab 0.6.0 mit blauem Kopf, großem Knopf in der Mitte und einer Modusleiste. Der Rand leuchtet in der Modusfarbe, im Alarm rot und pulsierend. Der große Knopf schaltet von Abwesend oder Nacht auf Home, bricht das Einschalten ab und quittiert einen Alarm (danach Home). Dazu Pause, offene Sensoren und Hinweise. Oben links sitzt das Dingo-Logo (im Editor abschaltbar). Überschrift und Farben sind im Karten-Editor änderbar.
+
+**Einstellungen in der Karte** (ab 0.9.0): "Karte bearbeiten" zeigt alle Einstellungen der Alarmanlage. Sie stehen weiter in der Integration und haben einen eigenen Speichern-Knopf, der Dashboard-Knopf speichert nur das Aussehen. Nur Administratoren können sie sehen und ändern, Codes werden nie angezeigt. Während Countdown, Pause oder Alarm wird nicht gespeichert.
 
 ```yaml
 type: custom:dingo-alarmpanel-card

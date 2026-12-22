@@ -14,6 +14,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, SIREN_FILE, SIREN_URL, VERSION, default_options
+from .websocket import async_register as async_register_websocket
 
 PLATFORMS: list[Platform] = [Platform.ALARM_CONTROL_PANEL]
 
@@ -21,6 +22,8 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CARD_FILE = "dingo-alarmpanel-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILE}"
+EDITOR_FILE = "dingo-alarmpanel-editor.js"
+EDITOR_URL = f"/{DOMAIN}/{EDITOR_FILE}"
 LOGO_URL = f"/{DOMAIN}/logo.png"
 
 
@@ -34,10 +37,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(CARD_URL, str(Path(__file__).parent / "frontend" / CARD_FILE), False),
+            StaticPathConfig(EDITOR_URL, str(Path(__file__).parent / "frontend" / EDITOR_FILE), False),
             StaticPathConfig(SIREN_URL, str(Path(__file__).parent / "frontend" / SIREN_FILE), True),
             StaticPathConfig(LOGO_URL, str(Path(__file__).parent / "brand" / "icon.png"), False),
         ]
     )
+    async_register_websocket(hass)
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
     return True
 
