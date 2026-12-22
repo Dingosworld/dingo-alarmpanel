@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_alarmpanel"
 NAME = "Dingo Alarmpanel"
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -125,6 +125,7 @@ LOCKED_STATE = "locked"
 SERVICE_PAUSE = "pause"
 SERVICE_RESUME = "resume"
 SERVICE_CANCEL = "cancel"
+SERVICE_LIGHTS_OFF = "lights_off"
 
 # --- Benachrichtigungen ------------------------------------------------------
 NOTIFY_ID_REJECTED = f"{DOMAIN}_rejected"

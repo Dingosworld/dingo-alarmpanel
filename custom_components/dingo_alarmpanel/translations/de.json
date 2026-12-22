@@ -87,7 +87,7 @@
       },
       "lights": {
         "title": "Lichter",
-        "description": "Diese Lichter oder Schalter gehen bei Alarm an und bleiben danach an.",
+        "description": "Diese Lichter oder Schalter gehen bei Alarm an. Danach lassen sie sich auf der Karte mit einem Klick ausschalten.",
         "data": { "lights": "Lichter" }
       },
       "speakers": {
@@ -222,7 +222,8 @@
     "wrong_code": { "message": "Falscher Code." },
     "away_blocked": { "message": "Abwesend nicht möglich. Bitte erst erledigen: {items}" },
     "pause_not_possible": { "message": "Pause geht nur bei Abwesend oder Nacht." },
-    "nothing_to_cancel": { "message": "Gerade läuft kein Countdown." }
+    "nothing_to_cancel": { "message": "Gerade läuft kein Countdown." },
+    "lights_alarm_active": { "message": "Bitte zuerst den Alarm ausschalten." }
   },
   "services": {
     "pause": {
@@ -238,6 +239,10 @@
       "name": "Abbrechen",
       "description": "Bricht die Einschalt- oder Alarmverzögerung ab.",
       "fields": { "code": { "name": "Code", "description": "Nur nötig, wenn ein Code eingestellt ist." } }
+    },
+    "lights_off": {
+      "name": "Alarmbeleuchtung ausschalten",
+      "description": "Schaltet die Lampen aus, die der Alarm eingeschaltet hat, und prüft, ob sie wirklich aus sind."
     }
   }
 }

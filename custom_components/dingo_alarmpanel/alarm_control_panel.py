@@ -37,6 +37,7 @@ from .const import (
     CONF_ENTRY_DELAY_AWAY,
     CONF_ENTRY_DELAY_NIGHT,
     CONF_EXIT_DELAY,
+    CONF_LIGHTS,
     CONF_LOCKS,
     CONF_NIGHT_END_ENTITY,
     CONF_NIGHT_END_STATE,
@@ -56,12 +57,14 @@ from .const import (
     NOTIFY_ID_REJECTED,
     OPEN_STATES,
     SERVICE_CANCEL,
+    SERVICE_LIGHTS_OFF,
     SERVICE_PAUSE,
     SERVICE_RESUME,
     UNKNOWN_STATES,
     VERSION,
     text,
 )
+from .lights import AlarmLights
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,6 +83,7 @@ async def async_setup_entry(
     platform.async_register_entity_service(SERVICE_PAUSE, code_schema, "async_pause")
     platform.async_register_entity_service(SERVICE_RESUME, {}, "async_resume")
     platform.async_register_entity_service(SERVICE_CANCEL, code_schema, "async_cancel")
+    platform.async_register_entity_service(SERVICE_LIGHTS_OFF, {}, "async_lights_off")
 
 
 def _parse_time(value: Any) -> time | None:
@@ -149,6 +153,9 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
         self._alarm_round = 0
         self._alarm_started: datetime | None = None
         self._alerter = Alerter(hass, self._opts)
+        self._lights = AlarmLights(
+            hass, self._opts.get(CONF_LIGHTS) or [], self.async_write_ha_state
+        )
 
     # ------------------------------------------------------------------ Hilfen
     @property
@@ -247,6 +254,7 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
         self.async_on_remove(self._cancel_timer)
         self.async_on_remove(self._cancel_pause)
         self.async_on_remove(self._stop_alarm_loop)
+        self.async_on_remove(self._lights.close)
 
         await self._restore()
         if self._state == S.TRIGGERED:
@@ -258,6 +266,7 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
         if last is None:
             return
         attrs = last.attributes
+        self._lights.restore(attrs.get("alarm_lights"))
         try:
             state = S(last.state)
         except ValueError:
@@ -328,6 +337,7 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
                 }
                 for d in self._sensors
             ],
+            **self._lights.attributes,
         }
 
     # ------------------------------------------------------- Bedienung (HA)
@@ -435,6 +445,14 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
             return
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="nothing_to_cancel")
 
+    async def async_lights_off(self) -> None:
+        """Lampen, die der Alarm eingeschaltet hat, wieder ausschalten und prüfen."""
+        if self._state == S.TRIGGERED:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="lights_alarm_active"
+            )
+        self._lights.turn_off()
+
     # ------------------------------------------------------------- Abläufe
     @callback
     def _set_mode(self, mode: S) -> None:
@@ -529,6 +547,7 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
         self._stop_alarm_loop()
         self._alarm_round = 0
         self._alarm_started = dt_util.utcnow()
+        self._lights.remember()  # vor dem Einschalten
         self.hass.async_create_task(
             self._alerter.async_start(self._mode.value, self._trigger_name or "", self._trigger_entity)
         )
@@ -562,9 +581,10 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
 
     @callback
     def _end_alarm(self) -> None:
-        """Alarm wird ausgeschaltet: Runden stoppen, Handys informieren. Lichter bleiben an."""
+        """Alarm wird ausgeschaltet: Runden stoppen, Handys informieren. Lichter bleiben an, bis jemand sie ausschaltet."""
         self._stop_alarm_loop()
         self._alarm_started = None
+        self._lights.alarm_ended()
         self.hass.async_create_task(self._alerter.async_end(self._mode.value))
 
     @callback

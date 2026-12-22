@@ -41,7 +41,7 @@ const T = {
     notify_channel: "Android-Benachrichtigungskanal", notify_channel_h: "Ton und Wichtigkeit stellst du am Handy ein.",
 
     alarm: "Bei Alarm", alarm_info: "Lichter, Skript, Lautsprecher",
-    lights: "Lichter, die angehen", lights_h: "Sie bleiben danach an.",
+    lights: "Lichter, die angehen", lights_h: "Nach dem Alarm lassen sie sich auf der Karte mit einem Klick ausschalten.",
     alarm_script: "Skript bei Alarm (optional)", alarm_script_h: "Zum Beispiel für Alexa-Durchsagen.",
     repeat_seconds: "Wiederholen alle", repeat_seconds_h: "0 = nur einmal.",
     max_minutes: "Höchstdauer", max_minutes_h: "0 = bis zum Ausschalten.",
@@ -110,7 +110,7 @@ const T = {
     notify_channel: "Android notification channel", notify_channel_h: "Set sound and importance on the phone.",
 
     alarm: "On alarm", alarm_info: "Lights, script, speakers",
-    lights: "Lights to turn on", lights_h: "They stay on afterwards.",
+    lights: "Lights to turn on", lights_h: "After the alarm you can turn them off with one click on the card.",
     alarm_script: "Script on alarm (optional)", alarm_script_h: "For example for Alexa announcements.",
     repeat_seconds: "Repeat every", repeat_seconds_h: "0 = only once.",
     max_minutes: "Maximum duration", max_minutes_h: "0 = until turned off.",

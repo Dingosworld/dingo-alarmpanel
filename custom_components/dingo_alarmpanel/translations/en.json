@@ -87,7 +87,7 @@
       },
       "lights": {
         "title": "Lights",
-        "description": "These lights or switches are turned on on alarm and stay on afterwards.",
+        "description": "These lights or switches are turned on on alarm. Afterwards you can turn them off with one click on the card.",
         "data": { "lights": "Lights" }
       },
       "speakers": {
@@ -222,7 +222,8 @@
     "wrong_code": { "message": "Wrong code." },
     "away_blocked": { "message": "Away not possible. Please first: {items}" },
     "pause_not_possible": { "message": "Pause is only possible in Away or Night." },
-    "nothing_to_cancel": { "message": "No countdown is running." }
+    "nothing_to_cancel": { "message": "No countdown is running." },
+    "lights_alarm_active": { "message": "Please turn off the alarm first." }
   },
   "services": {
     "pause": {
@@ -238,6 +239,10 @@
       "name": "Cancel",
       "description": "Cancels the exit or alarm delay.",
       "fields": { "code": { "name": "Code", "description": "Only needed if a code is set." } }
+    },
+    "lights_off": {
+      "name": "Turn off alarm lights",
+      "description": "Turns off the lights the alarm turned on and checks that they are really off."
     }
   }
 }

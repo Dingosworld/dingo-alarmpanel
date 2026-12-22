@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.7.1";
+const CARD_VERSION = "0.8.0";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
@@ -39,6 +39,11 @@ const TEXTS = {
     dismiss: "Ausblenden",
     err_wrong_code: "Falscher Code.", err_pause_not_possible: "Pause geht nur bei Abwesend oder Nacht.",
     err_nothing_to_cancel: "Gerade läuft kein Countdown.",
+    err_lights_alarm_active: "Bitte zuerst den Alarm ausschalten.",
+    lights_off: "Alarmbeleuchtung ausschalten", lights_wait: "Lampen gehen aus … noch {n} an",
+    lights_check: "Prüfe, ob alle Lampen aus sind …", lights_done: "Geprüft: Alle Alarmlampen sind aus",
+    lights_failed: "Nicht alle Lampen sind aus", lights_on: "Noch an", lights_na: "Nicht erreichbar, bitte selbst nachsehen",
+    lights_retry: "Nochmal versuchen",
     no_entity: "Entität nicht gefunden",
   },
   en: {
@@ -63,6 +68,11 @@ const TEXTS = {
     dismiss: "Hide",
     err_wrong_code: "Wrong code.", err_pause_not_possible: "Pause only works in Away or Night.",
     err_nothing_to_cancel: "There is no countdown running.",
+    err_lights_alarm_active: "Please turn off the alarm first.",
+    lights_off: "Turn off alarm lights", lights_wait: "Turning lights off … {n} still on",
+    lights_check: "Checking that all lights are off …", lights_done: "Checked: all alarm lights are off",
+    lights_failed: "Not all lights are off", lights_on: "Still on", lights_na: "Unavailable, please check yourself",
+    lights_retry: "Try again",
     no_entity: "Entity not found",
   },
 };
@@ -125,6 +135,7 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._error = "";
     this._confirmNight = null; // offene Rückfrage: Zustand, in dem gefragt wurde
     this._hideAway = false; // Hinweis "Abwesend geht noch nicht" ausgeblendet
+    this._hideLights = false; // Hinweis "Nicht alle Lampen sind aus" ausgeblendet
     this._showAll = false;
     this._lastKey = "";
   }
@@ -217,7 +228,7 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 
   async _run(action, code) {
-    const domain = ["pause", "resume", "cancel"].includes(action) ? "dingo_alarmpanel" : "alarm_control_panel";
+    const domain = ["pause", "resume", "cancel", "lights_off"].includes(action) ? "dingo_alarmpanel" : "alarm_control_panel";
     const data = { entity_id: this._config.entity };
     if (code) data.code = code;
     this._error = "";
@@ -251,6 +262,7 @@ class DingoAlarmpanelCard extends HTMLElement {
     const st = this._hass.states[this._config.entity];
     this._confirmNight = null;
     if (action === "alarm_arm_away") this._hideAway = false;
+    if (action === "lights_off") this._hideLights = false;
     if (action === "alarm_arm_night" && !confirmed && this._nightProblems(st).length) {
       this._confirmNight = st.state;
       this._pendingAction = null;
@@ -268,6 +280,37 @@ class DingoAlarmpanelCard extends HTMLElement {
       return;
     }
     this._run(action);
+  }
+
+  // Nach dem Alarm: Lampen ausschalten, die der Alarm eingeschaltet hat (mit geprüftem Ergebnis)
+  _lightsBlock(a, state) {
+    if (["triggered", "pending"].includes(state)) return "";
+    const lights = Array.isArray(a.alarm_lights) ? a.alarm_lights : [];
+    const on = lights.filter((l) => !l.unavailable);
+    const status = a.alarm_lights_status;
+    if (status === "switching") {
+      const txt = on.length ? this._t("lights_wait", { n: on.length }) : this._t("lights_check");
+      return `<div class="lights"><span class="lstate" role="status"><ha-icon class="spin" icon="mdi:loading"></ha-icon>${esc(txt)}</span></div>`;
+    }
+    if (status === "done") {
+      return `<div class="lights"><span class="lstate ok" role="status"><ha-icon icon="mdi:check-circle"></ha-icon>${esc(this._t("lights_done"))}</span></div>`;
+    }
+    if (status === "failed" && lights.length && !this._hideLights) {
+      const group = (key, icon, list) =>
+        list.length
+          ? `<div class="grp"><div class="glabel"><ha-icon icon="${icon}"></ha-icon>${esc(this._t(key))}</div>
+              <div class="open">${list.map((l) => `<span class="chip strong">${esc(l.name)}</span>`).join("")}</div></div>`
+          : "";
+      return `<div class="confirm blocked" role="alert">
+          <div class="ctitle"><ha-icon icon="mdi:lightbulb-alert"></ha-icon><span>${esc(this._t("lights_failed"))}</span>
+            <button class="close" data-hide="lights" title="${esc(this._t("dismiss"))}" aria-label="${esc(this._t("dismiss"))}"><ha-icon icon="mdi:close"></ha-icon></button></div>
+          ${group("lights_on", "mdi:lightbulb-on", on)}
+          ${group("lights_na", "mdi:wifi-off", lights.filter((l) => l.unavailable))}
+          <div class="lights"><button class="pill-btn" data-action="lights_off"><ha-icon icon="mdi:refresh"></ha-icon>${esc(this._t("lights_retry"))}</button></div>
+        </div>`;
+    }
+    if (!on.length) return "";
+    return `<div class="lights"><button class="pill-btn" data-action="lights_off"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon>${esc(this._t("lights_off"))} (${on.length})</button></div>`;
   }
 
   // Was der große Knopf gerade tut (null = nichts)
@@ -455,6 +498,7 @@ class DingoAlarmpanelCard extends HTMLElement {
           ${confirmBlock}
           ${codeBlock}
           ${confirmBlock ? "" : msgBlock}
+          ${this._lightsBlock(a, state)}
           <div class="segs">${segs}</div>
           <div class="foot">
             <span class="ostate ${open.length ? "has" : ""}">${esc(openTxt)}</span>
@@ -503,11 +547,14 @@ class DingoAlarmpanelCard extends HTMLElement {
         }
       })
     );
-    root.querySelector("[data-hide]")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      this._hideAway = true;
-      this._render();
-    });
+    root.querySelectorAll("[data-hide]").forEach((el) =>
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (el.dataset.hide === "lights") this._hideLights = true;
+        else this._hideAway = true;
+        this._render();
+      })
+    );
     const toggle = root.querySelector("[data-toggle]");
     if (toggle)
       toggle.addEventListener("click", (ev) => {
@@ -582,6 +629,12 @@ class DingoAlarmpanelCard extends HTMLElement {
         background: transparent; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
         color: var(--gold); font-size: 12.5px; }
       .pill-btn ha-icon { --mdc-icon-size: 16px; }
+      .lights { display:flex; justify-content:center; }
+      .lstate { display:inline-flex; align-items:center; gap:6px; min-height: 31px; font-size: 12.5px; color: #C9CBD0; }
+      .lstate ha-icon { --mdc-icon-size: 17px; }
+      .lstate.ok { color: #7FD1AE; }
+      .spin { animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
 
       .action { display:inline-flex; align-items:center; justify-content:center; gap:8px;
         padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12);

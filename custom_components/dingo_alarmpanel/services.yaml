@@ -27,3 +27,9 @@ cancel:
       selector:
         text:
           type: password
+
+lights_off:
+  target:
+    entity:
+      integration: dingo_alarmpanel
+      domain: alarm_control_panel
