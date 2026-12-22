@@ -13,7 +13,7 @@ Fenster- und Türkontakte, Bewegungsmelder, Schlösser, Lampen, Lautsprecher und
 
 ![Hauptkarte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-home-guard/main/docs/vorschau/karte.png)
 
-**Inhalt:** [So funktioniert es](#so-funktioniert-es) · [Die drei Karten](#die-drei-karten) · [Installation](#installation) · [Einrichten](#einrichten) · [Alle Funktionen](#alle-funktionen-im-überblick) · [Gut zu wissen](#gut-zu-wissen) · [Für Fortgeschrittene](#für-fortgeschrittene)
+**Inhalt:** [So funktioniert es](#so-funktioniert-es) · [Die drei Karten](#die-drei-karten) · [Installation](#installation) · [Einrichten](#einrichten) · [Warnungen und Verlauf](#warnungen-erinnerung-und-alarm-verlauf) · [Alle Funktionen](#alle-funktionen-im-überblick) · [Gut zu wissen](#gut-zu-wissen) · [Für Fortgeschrittene](#für-fortgeschrittene)
 
 ## So funktioniert es
 
@@ -89,10 +89,37 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 Öffne bei der Integration **Konfigurieren** oder bearbeite die Hauptkarte. Am einfachsten geht es in dieser Reihenfolge:
 
 1. **Sensoren und Schlösser** hinzufügen und festlegen, was bei Abwesend und was nachts überwacht wird.
-2. **Handys** eintragen, die eine Nachricht bekommen sollen.
+2. **Handys** eintragen, die eine Nachricht bekommen sollen, am besten gleich mit der Person dazu. Die Erinnerung braucht das.
 3. **Lichter und Lautsprecher** für den Alarm auswählen.
 4. **Zeiten** einstellen: Zeit zum Verlassen des Hauses, Zeit zum Ausschalten nach dem Heimkommen, Dauer der Pause.
-5. **Probealarm machen:** Abwesend einschalten, warten, bis die Anlage scharf ist, und eine Tür öffnen. Sag vorher allen Bescheid, es kann laut werden.
+5. **Probealarm machen:** Abwesend einschalten, warten, bis die Anlage scharf ist, und eine Tür öffnen. Sag vorher allen Bescheid, es kann laut werden. Schalte ihn über den Knopf in der Nachricht aus und schau danach in den Alarm-Verlauf.
+
+## Warnungen, Erinnerung und Alarm-Verlauf
+
+*Neu seit Version 0.15.0*
+
+**Ein Sensor ist ausgefallen.** Ein Sensor ohne Verbindung oder mit leerer Batterie kann keinen Alarm auslösen. Deshalb weist dich die Anlage darauf hin:
+- Die Hauptkarte zeigt ihn in jedem Modus unter „Sensor ausgefallen“.
+- Schaltest du auf Nacht, steht er in der Rückfrage in einer eigenen Gruppe, getrennt von offenen Fenstern und Türen.
+- Fällt er aus, während die Anlage scharf ist, bekommen die Handys nach 5 Minuten eine Nachricht.
+
+**Eine Batterie wird schwach.** Ab 15 % steht sie auf der Hauptkarte und du bekommst einmal eine lautlose Nachricht. Nach dem Batteriewechsel beginnt das von vorn.
+
+**Alle sind weg, aber die Anlage steht noch auf Home.** 5 Minuten, nachdem die letzte eingetragene Person gegangen ist, kommt eine Erinnerung. Mit dem Knopf „Abwesend einschalten“ ist die Anlage sofort scharf, ohne Countdown. Ist noch etwas offen, bleibt sie auf Home und du bekommst Bescheid. Steht die Anlage auf Aus, kommt keine Erinnerung.
+
+**Alarm direkt in der Nachricht ausschalten.** In der Alarm-Nachricht gibt es den Knopf „Alarm ausschalten“. Danach steht die Anlage auf Home. Hast du einen Code eingestellt, fragt das Handy danach.
+
+**Alarm-Verlauf.** Unten auf der Hauptkarte klappst du die letzten 20 Alarme auf: wann, welcher Sensor, wann und von wem ausgeschaltet. Auf der Gästekarte und der schmalen Leiste ist er nicht zu sehen.
+
+**Ein- und ausschalten**
+
+| Was | Integration → Konfigurieren | Hauptkarte bearbeiten |
+|---|---|---|
+| Warnung bei ausgefallenen Sensoren und schwachen Batterien | Alarmierung | Handys |
+| Erinnerung, wenn alle weg sind | Alarmierung | Handys |
+| Alarm-Verlauf anzeigen | – | Aussehen der Karte |
+
+Alle drei sind von Anfang an eingeschaltet. Die beiden oberen Schalter betreffen nur die Nachrichten. Auf der Hauptkarte siehst du ausgefallene Sensoren und schwache Batterien immer.
 
 ## Alle Funktionen im Überblick
 
@@ -145,6 +172,7 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 
 - Die Anlage läuft in Home Assistant. Fällt der Server, der Strom oder das Funknetz der Sensoren aus, gibt es keinen Alarm. Sie ersetzt keine zertifizierte Einbruchmeldeanlage.
 - Ein Sensor, der nicht erreichbar ist (z. B. leere Batterie), kann keinen Alarm auslösen. Die Anlage weist darauf hin. Abwesend lässt sich trotzdem einschalten, außer es ist ein Schloss, das verschlossen sein muss.
+- Nach einem Neustart von Home Assistant erscheinen Sensoren kurz als ausgefallen, bis sie sich wieder melden. Eine Nachricht kommt erst, wenn ein Sensor bei scharfer Anlage etwa 15 Minuten wegbleibt.
 - Für die Erinnerung und die Nachtregel muss beim Handy eine Person eingetragen sein.
 - Die Knöpfe in den Nachrichten brauchen die Home-Assistant-App. Das Handy muss dafür entsperrt sein (Android ab Version 12, iPhone).
 - Alexa-Geräte spielen fremde Töne meist nicht ab. Nutze dafür das Skript bei Alarm.
@@ -190,6 +218,14 @@ Window and door contacts, motion sensors, locks, lights, speakers and phones bec
 - After the alarm: "alarm ended" message, speaker volume reset, and a button that turns off only the lights the alarm turned on, and checks them
 - Silent notification on every mode change, camera systems switch along, script on mode change
 - German and English
+
+**Warnings, reminder and alarm history** *(new in 0.15.0)*
+- *Failed sensor:* shown on the main card in every mode and as a separate group in the question before Night. If a sensor fails while the system is armed, the phones get a notification after 5 minutes
+- *Low battery:* shown on the main card from 15 %, plus one silent notification
+- *Reminder:* sent 5 minutes after the last listed person has left while the system is set to Home. The button arms Away immediately, without a countdown. If something is still open, the system stays on Home and tells you
+- *Alarm notification:* "Turn off alarm" sets the system to Home
+- *Alarm history:* expandable at the bottom of the main card, not shown on the other two cards
+- *Turning them off:* warning and reminder under Configure → Alerting or in the main card's editor under "Phones", the history in the same editor under "Card appearance". All are on by default. The first two switches only affect notifications
 
 **Dashboard cards**
 - `custom:dingo-home-guard-card`: main card with all controls and settings
