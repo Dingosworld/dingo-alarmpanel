@@ -11,7 +11,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
+    ACTION_ARM_AWAY,
+    ACTION_STOP,
     CONF_ALARM_SCRIPT,
+    CONF_CODE,
     CONF_RESET_SPEAKERS,
     CONF_RESET_VOLUME,
     CAM_SERVICE,
@@ -38,7 +41,10 @@ from .const import (
     NAME,
     NOTIFY_ID_ALARM,
     PUSH_TAG,
+    PUSH_TAG_BATTERY,
     PUSH_TAG_MODE,
+    PUSH_TAG_OUTAGE,
+    PUSH_TAG_REMINDER,
     SIREN_URL,
     text,
 )
@@ -80,6 +86,28 @@ class Alerter:
                     continue
             out.append(service)
         return out
+
+    def _all_targets(self) -> list[str]:
+        return [i[KEY_SERVICE] for i in self.opts.get(CONF_NOTIFY) or [] if i.get(KEY_SERVICE)]
+
+    async def _push(self, targets: list[str], payload: dict[str, Any]) -> None:
+        for target in targets:
+            domain, _, service = target.partition(".")
+            if not service:
+                domain, service = "notify", target
+            await self._call(domain, service, payload)
+
+    def _stop_actions(self) -> list[dict[str, Any]]:
+        """Knopf zum Ausschalten. Handy muss entsperrt sein, mit Code fragt die App danach."""
+        action: dict[str, Any] = {
+            "action": ACTION_STOP,
+            "title": self._t("action_stop"),
+            "authenticationRequired": True,
+            "destructive": True,
+        }
+        if self.opts.get(CONF_CODE):
+            action["behavior"] = "textInput"
+        return [action]
 
     # ------------------------------------------------------------ Lautsprecher
     def _sound_url(self) -> str:
@@ -205,6 +233,7 @@ class Alerter:
                         "importance": "high",
                         "channel": channel,
                         "push": {"interruption-level": "critical"},
+                        "actions": self._stop_actions(),
                     },
                 },
             )
@@ -274,13 +303,15 @@ class Alerter:
         )
 
     # ------------------------------------------------------------ Moduswechsel
-    async def async_notify_mode(self, mode: str, still_open: list[str]) -> None:
+    async def async_notify_mode(self, mode: str, still_open: list[str], down: list[str]) -> None:
         """Lautlose Nachricht an alle Handys: Der Modus hat gewechselt."""
         if not self.opts.get(CONF_NOTIFY_MODE, True):
             return
         message = self._t(f"mode_text_{mode}")
         if still_open:
             message += " " + self._t("mode_still_open", items=", ".join(still_open))
+        if down:
+            message += " " + self._t("mode_down", items=", ".join(down))
         for item in self.opts.get(CONF_NOTIFY) or []:
             target = item.get(KEY_SERVICE)
             if not target:
@@ -306,6 +337,82 @@ class Alerter:
                     },
                 },
             )
+
+    # ---------------------------------------------------------------- Hinweise
+    async def _notice(
+        self, targets: list[str], key: str, tag: str, message: str, extra: dict[str, Any] | None = None
+    ) -> None:
+        await self._push(
+            targets,
+            {
+                "title": self._t(f"{key}_title"),
+                "message": message,
+                "data": {
+                    "tag": tag,
+                    "priority": "high",  # ohne ttl 0: kommt auch an, wenn das Handy kurz kein Netz hat
+                    "channel": self._t("notice_channel"),
+                    **(extra or {}),
+                },
+            },
+        )
+
+    async def async_outage(self, mode: str, names: list[str]) -> None:
+        """Sensor ausgefallen, während die Anlage scharf ist."""
+        message = self._t("outage_message", items=", ".join(names))
+        await self._notice(self._targets(mode), "outage", PUSH_TAG_OUTAGE, message)
+
+    async def async_battery(self, items: list[str]) -> None:
+        """Schwache Batterie, lautlos an alle Handys."""
+        message = self._t("battery_message", items=", ".join(items))
+        silent = {
+            "channel": self._t("mode_channel"),
+            "importance": "low",
+            "push": {"sound": "none"},
+        }
+        await self._notice(self._all_targets(), "battery", PUSH_TAG_BATTERY, message, silent)
+
+    async def async_reminder(self) -> None:
+        """Alle weg, Anlage steht noch auf Home."""
+        action = {
+            "action": ACTION_ARM_AWAY,
+            "title": self._t("action_arm_away"),
+            "authenticationRequired": True,
+        }
+        await self._notice(
+            self._all_targets(),
+            "reminder",
+            PUSH_TAG_REMINDER,
+            self._t("reminder_message"),
+            {"actions": [action]},
+        )
+
+    async def async_clear_reminder(self) -> None:
+        """Erinnerung von den Handys nehmen, sie stimmt nicht mehr."""
+        await self._push(
+            self._all_targets(), {"message": "clear_notification", "data": {"tag": PUSH_TAG_REMINDER}}
+        )
+
+    async def async_away_failed(self, message: str) -> None:
+        """Knopf in der Erinnerung gedrückt, aber Abwesend geht gerade nicht."""
+        await self._notice(self._all_targets(), "away_blocked", PUSH_TAG_REMINDER, message)
+
+    async def async_wrong_code(self, mode: str) -> None:
+        """Falscher Code in der Alarm-Nachricht: Knopf wieder anbieten."""
+        await self._push(
+            self._targets(mode),
+            {
+                "title": self._t("push_title"),
+                "message": self._t("code_wrong"),
+                "data": {
+                    "tag": PUSH_TAG,
+                    "priority": "high",
+                    "ttl": 0,
+                    "importance": "high",
+                    "channel": str(self.opts.get(CONF_NOTIFY_CHANNEL) or "dingo_home_guard"),
+                    "actions": self._stop_actions(),
+                },
+            },
+        )
 
     async def async_mode_changed(self, old_mode: str, new_mode: str) -> None:
         """Kamera-Anlagen mitschalten und optionales Skript starten."""

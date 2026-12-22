@@ -14,6 +14,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, SIREN_FILE, SIREN_URL, VERSION, default_options
+from .history import history_store
 from .websocket import async_register as async_register_websocket
 
 PLATFORMS: list[Platform] = [Platform.ALARM_CONTROL_PANEL]
@@ -56,6 +57,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Integration gelöscht: Alarm-Verlauf mit entfernen."""
+    await history_store(hass, entry.entry_id).async_remove()
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:

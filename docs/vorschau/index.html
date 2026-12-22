@@ -29,7 +29,7 @@
     ["Fenster Bad", 1, 0], ["Fenster Schlafzimmer", 1, 0], ["Fenster Kinderzimmer", 1, 0], ["Vorratsraum", 1, 1], ["Schuppen", 1, 1],
   ].map(([name, away, night]) => ({ name, away: !!away, night: !!night, open: false, unavailable: false }));
   const soon = (s) => new Date(Date.now() + s * 1000).toISOString();
-  const base = { sensor_list: sensors, open_sensors: [], pause_minutes: 10, code_required: false };
+  const base = { sensor_list: sensors, open_sensors: [], pause_minutes: 10, code_required: false, alarm_history: [{ start: "2026-12-06T14:03:00", end: "2026-12-06T14:05:00", mode: "armed_away", sensor: "Terrasse", by: "Alex", push: true }] };
   const kind = location.search.slice(1);
   const infoCases = [
     ["armed_night", { ...base, base_mode: "armed_night" }, "Nacht"],

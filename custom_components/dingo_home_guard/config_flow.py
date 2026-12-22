@@ -52,6 +52,8 @@ from .const import (
     CONF_MAX_MINUTES,
     CONF_NOTIFY,
     CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_ISSUES,
+    CONF_NOTIFY_REMINDER,
     CONF_NOTIFY_MODE,
     CONF_NOTIFY_NIGHT_HOME_ONLY,
     CONF_NOTIFY_TTS,
@@ -387,6 +389,8 @@ class DingoHomeGuardOptionsFlow(OptionsFlow):
             self.opts[CONF_NOTIFY_NIGHT_HOME_ONLY] = bool(user_input.get(CONF_NOTIFY_NIGHT_HOME_ONLY))
             self.opts[CONF_NOTIFY_TTS] = bool(user_input.get(CONF_NOTIFY_TTS))
             self.opts[CONF_NOTIFY_MODE] = bool(user_input.get(CONF_NOTIFY_MODE))
+            self.opts[CONF_NOTIFY_ISSUES] = bool(user_input.get(CONF_NOTIFY_ISSUES))
+            self.opts[CONF_NOTIFY_REMINDER] = bool(user_input.get(CONF_NOTIFY_REMINDER))
             self.opts[CONF_NOTIFY_CHANNEL] = str(user_input.get(CONF_NOTIFY_CHANNEL) or "dingo_home_guard").strip()
             return await self.async_step_init()
         schema = vol.Schema(
@@ -398,6 +402,8 @@ class DingoHomeGuardOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(CONF_NOTIFY_NIGHT_HOME_ONLY): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_TTS): BooleanSelector(),
+                vol.Required(CONF_NOTIFY_REMINDER): BooleanSelector(),
+                vol.Required(CONF_NOTIFY_ISSUES): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_MODE): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_CHANNEL): TextSelector(),
                 vol.Optional(CONF_RESET_SPEAKERS): EntitySelector(

@@ -38,12 +38,13 @@ Alle Karten werden mit der Integration installiert. Du findest sie beim Hinzufü
 
 ### 1. Hauptkarte: alles bedienen
 
-Das Bild ganz oben. Hier schaltest du zwischen den Modi um, startest die Pause und siehst offene Fenster und Türen. Der große Knopf in der Mitte bringt dich von Abwesend oder Nacht zurück auf Home und schaltet einen Alarm aus. Administratoren können im Bearbeitungsmodus der Karte auch die ganze Alarmanlage einstellen.
+Das Bild ganz oben. Hier schaltest du zwischen den Modi um, startest die Pause und siehst offene Fenster und Türen, ausgefallene Sensoren und den Alarm-Verlauf. Der große Knopf in der Mitte bringt dich von Abwesend oder Nacht zurück auf Home und schaltet einen Alarm aus. Administratoren können im Bearbeitungsmodus der Karte auch die ganze Alarmanlage einstellen.
 
 ```yaml
 type: custom:dingo-home-guard-card
 entity: alarm_control_panel.dingo_home_guard
-show_all_sensors: true
+show_all_sensors: true   # Liste aller Sensoren
+show_history: true       # Alarm-Verlauf, false blendet ihn aus
 ```
 
 ### 2. Gästekarte: ansehen und im Notfall reagieren
@@ -103,6 +104,9 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 - Schlösser können Pflicht sein: Abwesend geht dann nur, wenn abgeschlossen ist
 - Nacht fragt nach, wenn noch etwas offen oder nicht erreichbar ist
 - Was beim Einschalten der Nacht offen ist, wird überwacht, sobald es geschlossen wurde
+- Ausgefallene Sensoren werden deutlich angezeigt: auf der Hauptkarte, beim Einschalten von Abwesend und in der Rückfrage vor der Nacht
+- Fällt ein Sensor aus, während die Anlage scharf ist, kommt nach 5 Minuten eine Nachricht
+- Schwache Batterien (ab 15 %) stehen auf der Hauptkarte und werden einmal gemeldet, wenn der Sensor einen Batteriewert liefert
 - Weniger Fehlalarme: Meldet sich ein Sensor nach einem Ausfall als „offen“ zurück, gibt es keinen Alarm
 
 **Zeiten und Komfort**
@@ -115,6 +119,7 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 **Bei Alarm**
 - Lampen gehen an
 - Nachricht an alle eingetragenen Handys, nachts auf Wunsch nur an Personen, die zu Hause sind
+- Knopf „Alarm ausschalten“ direkt in der Nachricht, mit eingestelltem Code fragt das Handy danach
 - Optional laute Sprachansage auf Android-Handys, auch wenn sie lautlos sind
 - Eingebaute Sirene oder eigener Ton über Lautsprecher, dazu optional eine gesprochene Ansage
 - Eigenes Skript, zum Beispiel für Alexa
@@ -122,6 +127,7 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 
 **Nach dem Alarm**
 - Nachricht „Alarm beendet“
+- Alarm-Verlauf mit den letzten 20 Alarmen: wann, welcher Sensor, wann und von wem ausgeschaltet
 - Lautstärke der Lautsprecher wird zurückgestellt
 - Ein Knopf schaltet nur die Lampen aus, die der Alarm eingeschaltet hat, und prüft, ob sie wirklich aus sind
 
@@ -130,6 +136,7 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 - Überschrift und Logo der Karten sind einstellbar
 - Alle Einstellungen direkt in der Hauptkarte, nur für Administratoren
 - Lautlose Nachricht bei jedem Moduswechsel, abschaltbar
+- Erinnerung, wenn alle weg sind und die Anlage noch auf Home steht, mit Knopf zum Einschalten, abschaltbar
 - Kamera-Anlagen (z. B. eufy HomeBase) schalten je Modus mit
 - Eigenes Skript bei jedem Moduswechsel
 - Deutsch und Englisch
@@ -137,7 +144,9 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 ## Gut zu wissen
 
 - Die Anlage läuft in Home Assistant. Fällt der Server, der Strom oder das Funknetz der Sensoren aus, gibt es keinen Alarm. Sie ersetzt keine zertifizierte Einbruchmeldeanlage.
-- Ein Sensor, der nicht erreichbar ist (z. B. leere Batterie), kann keinen Alarm auslösen. Er verhindert das Einschalten von Abwesend nicht.
+- Ein Sensor, der nicht erreichbar ist (z. B. leere Batterie), kann keinen Alarm auslösen. Die Anlage weist darauf hin. Abwesend lässt sich trotzdem einschalten, außer es ist ein Schloss, das verschlossen sein muss.
+- Für die Erinnerung und die Nachtregel muss beim Handy eine Person eingetragen sein.
+- Die Knöpfe in den Nachrichten brauchen die Home-Assistant-App. Das Handy muss dafür entsperrt sein (Android ab Version 12, iPhone).
 - Alexa-Geräte spielen fremde Töne meist nicht ab. Nutze dafür das Skript bei Alarm.
 - Fehler gefunden oder eine Idee? Schreib ein [Issue](https://github.com/Dingosworld/dingo-home-guard/issues).
 
@@ -171,6 +180,10 @@ Window and door contacts, motion sensors, locks, lights, speakers and phones bec
 - Any number of sensors and locks, each monitored in Away, at night or both
 - Away only arms when nothing monitored is open, and locks can be required to be locked
 - Night asks first if something is still open or unavailable
+- Failed sensors are shown on the main card and when arming, plus a notification if one fails for 5 minutes while armed. Low batteries (15 % and below) are reported once
+- "Turn off alarm" button right in the phone notification (asks for the code if one is set)
+- Reminder with an arm button when everyone is out and the system is still set to Home (can be turned off)
+- Alarm history: the last 20 alarms with time, sensor and who turned them off
 - Countdown before arming and before the alarm, pause with automatic end, optional code
 - Night can end by time, by a device or only by hand
 - On alarm: lights on, phone notifications, optional loud announcement on Android, siren and speech on speakers, your own script, repeated until turned off or until the maximum duration

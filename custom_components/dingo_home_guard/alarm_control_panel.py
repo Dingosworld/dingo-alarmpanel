@@ -31,6 +31,8 @@ from homeassistant.util import dt as dt_util
 
 from .alerting import Alerter
 from .const import (
+    ACTION_ARM_AWAY,
+    ACTION_STOP,
     CONF_MAX_MINUTES,
     CONF_REPEAT_SECONDS,
     CONF_CODE,
@@ -48,6 +50,7 @@ from .const import (
     CONF_PAUSE_MINUTES,
     CONF_SENSORS,
     DOMAIN,
+    EVENT_PUSH_ACTION,
     KEY_AWAY,
     KEY_ENTITY,
     KEY_MUST_LOCK,
@@ -64,7 +67,9 @@ from .const import (
     VERSION,
     text,
 )
+from .history import AlarmHistory
 from .lights import AlarmLights
+from .watch import Watch
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,6 +121,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         | AlarmControlPanelEntityFeature.ARM_NIGHT
     )
     _attr_code_arm_required = False
+    _unrecorded_attributes = frozenset({"alarm_history", "notices"})  # nicht in die Datenbank
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -156,6 +162,10 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         self._lights = AlarmLights(
             hass, self._opts.get(CONF_LIGHTS) or [], self.async_write_ha_state
         )
+        self._history = AlarmHistory(hass, entry.entry_id, self.async_write_ha_state)
+        self._watch = Watch(hass, self._opts, self._alerter, self)
+        self._saved_notices: Any = None
+        self._via_push = False  # Alarm wird gerade per Knopf in der Nachricht ausgeschaltet
 
     # ------------------------------------------------------------------ Hilfen
     @property
@@ -168,6 +178,37 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         if key is None:
             return []
         return [d[KEY_ENTITY] for d in self._sensors if d.get(key)]
+
+    def watched_now(self) -> list[str]:
+        """Geräte, die im aktuellen Modus überwacht werden (auch während Alarm oder Pause)."""
+        return self._watched(self._mode)
+
+    def name_of(self, entity_id: str) -> str:
+        return self._name(entity_id)
+
+    @property
+    def base_mode(self) -> str:
+        return self._mode.value
+
+    def _split_bypassed(self) -> tuple[list[str], list[str]]:
+        """Nicht überwachte Geräte im aktuellen Modus: (offen, ausgefallen)."""
+        down = [e for e in sorted(self._watched(self._mode)) if self._is_unknown(e)]
+        return [e for e in sorted(self._bypassed) if self._is_open(e)], down
+
+    def _refresh_message(self) -> None:
+        """Hinweis auf offene oder ausgefallene Geräte an den aktuellen Stand anpassen."""
+        if self._state not in ARMED_WATCHING:
+            return
+        if self._message_key not in (None, "still_open", "pause_over", "sensor_down"):
+            return
+        still_open, down = self._split_bypassed()
+        if still_open:
+            key = "pause_over" if self._message_key == "pause_over" else "still_open"
+            self._set_message(key, [self._name(e) for e in still_open])
+        elif down:
+            self._set_message("sensor_down", [self._name(e) for e in down])
+        else:
+            self._set_message(None)
 
     def _name(self, entity_id: str) -> str:
         st = self.hass.states.get(entity_id)
@@ -255,10 +296,14 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         self.async_on_remove(self._cancel_pause)
         self.async_on_remove(self._stop_alarm_loop)
         self.async_on_remove(self._lights.close)
+        self.async_on_remove(self._watch.close)
+        self.async_on_remove(self.hass.bus.async_listen(EVENT_PUSH_ACTION, self._on_push_action))
 
+        await self._history.async_load()
         await self._restore()
         if self._state == S.TRIGGERED:
             self._start_alarm()  # Alarm lief vor dem Neustart: weiter alarmieren
+        self._watch.start(self._saved_notices)
 
     async def _restore(self) -> None:
         """Nach Neustart den letzten Modus übernehmen, ohne Fehlalarm."""
@@ -267,6 +312,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
             return
         attrs = last.attributes
         self._lights.restore(attrs.get("alarm_lights"))
+        self._saved_notices = attrs.get("notices")
         try:
             state = S(last.state)
         except ValueError:
@@ -338,6 +384,8 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
                 for d in self._sensors
             ],
             **self._lights.attributes,
+            **self._watch.attributes,
+            "alarm_history": self._history.items,
         }
 
     # ------------------------------------------------------- Bedienung (HA)
@@ -359,6 +407,11 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
     async def async_alarm_arm_away(self, code: str | None = None) -> None:
         if self._state in (S.PENDING, S.TRIGGERED):
             self._check_code(code)
+        self._try_arm_away(int(self._opts.get(CONF_EXIT_DELAY, 0)))
+
+    @callback
+    def _try_arm_away(self, delay: int) -> None:
+        """Abwesend einschalten oder mit Begründung ablehnen."""
         problems = self._away_problems()
         if problems:
             items = ", ".join(problems)
@@ -376,7 +429,6 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
                 translation_placeholders={"items": items},
             )
         persistent_notification.async_dismiss(self.hass, NOTIFY_ID_REJECTED)
-        delay = int(self._opts.get(CONF_EXIT_DELAY, 0))
         if delay > 0:
             self._start_arming(S.ARMED_AWAY, delay)
         else:
@@ -432,6 +484,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
             self._target = None
             self._state = self._before_arming
             self._mode = self._before_arming
+            self._watch.check_reminder()
             self.async_write_ha_state()
             return
         if self._state == S.PENDING:
@@ -453,6 +506,31 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
             )
         self._lights.turn_off()
 
+    # ------------------------------------------------- Knöpfe in Nachrichten
+    @callback
+    def _on_push_action(self, event: Event) -> None:
+        """Knopf in einer Handy-Nachricht gedrückt. Veraltete Nachrichten bewirken nichts."""
+        action = event.data.get("action")
+        if action == ACTION_STOP and self._state == S.TRIGGERED:
+            if self._code and str(event.data.get("reply_text") or "").strip() != self._code:
+                _LOGGER.warning("Falscher Code in der Alarm-Nachricht")
+                self.hass.async_create_task(self._alerter.async_wrong_code(self._mode.value))
+                return
+            self.async_set_context(event.context)
+            self._via_push = True
+            self._set_mode(S.ARMED_HOME)
+            self._via_push = False
+        elif action == ACTION_ARM_AWAY and self._state == S.ARMED_HOME:
+            self.async_set_context(event.context)
+            # Alle weg: sofort scharf, die Einschaltverzögerung ist nur zum Hinausgehen da
+            away = self._watch.everyone_away()
+            try:
+                self._try_arm_away(0 if away else int(self._opts.get(CONF_EXIT_DELAY, 0)))
+            except HomeAssistantError:
+                self.hass.async_create_task(
+                    self._alerter.async_away_failed(self._message_text() or "")
+                )
+
     # ------------------------------------------------------------- Abläufe
     @callback
     def _set_mode(self, mode: S) -> None:
@@ -469,16 +547,19 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
             self.hass.async_create_task(self._alerter.async_mode_changed(old_mode.value, mode.value))
         self._state = mode
         self._set_message(None)
-        self._bypassed = set()
-        if mode in ARMED_WATCHING:
-            self._bypassed = self._open_or_unknown(self._watched(mode))
-            if self._bypassed:
-                self._set_message("still_open", [self._name(e) for e in sorted(self._bypassed)])
+        self._bypassed = self._open_or_unknown(self._watched(mode))
+        self._refresh_message()
+        still_open, down = self._split_bypassed()
+        self._watch.check_reminder()
         if mode != S.ARMED_AWAY:
             persistent_notification.async_dismiss(self.hass, NOTIFY_ID_REJECTED)
         if old_mode != mode:
-            still_open = [self._name(e) for e in sorted(self._bypassed)]
-            self.hass.async_create_task(self._alerter.async_notify_mode(mode.value, still_open))
+            self._watch.mode_set(mode.value, down)
+            self.hass.async_create_task(
+                self._alerter.async_notify_mode(
+                    mode.value, [self._name(e) for e in still_open], [self._name(e) for e in down]
+                )
+            )
         self.async_write_ha_state()
 
     @callback
@@ -495,6 +576,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         self._set_message(None)
         self._countdown_until = dt_util.utcnow() + timedelta(seconds=delay)
         self._timer_unsub = async_call_later(self.hass, delay, self._on_arming_done)
+        self._watch.check_reminder()
         self.async_write_ha_state()
 
     @callback
@@ -528,6 +610,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         self._countdown_until = None
         self._state = S.TRIGGERED
         self._set_message("triggered", [self._trigger_name or ""])
+        self._history.started(self._trigger_name or "", self._mode.value)
         self.async_write_ha_state()
         self.hass.bus.async_fire(
             f"{DOMAIN}_triggered",
@@ -585,6 +668,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         self._stop_alarm_loop()
         self._alarm_started = None
         self._lights.alarm_ended()
+        self._history.ended(self._context.user_id if self._context else None, self._via_push)
         self.hass.async_create_task(self._alerter.async_end(self._mode.value))
 
     @callback
@@ -597,10 +681,8 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         self._cancel_pause()
         open_now = self._open_or_unknown(self._watched(self._mode))
         self._bypassed |= open_now
-        if open_now:
-            self._set_message("pause_over", [self._name(e) for e in sorted(open_now)])
-        else:
-            self._set_message(None)
+        self._set_message("pause_over" if open_now else None)
+        self._refresh_message()
         self.async_write_ha_state()
 
     # ------------------------------------------------------------ Nachtende
@@ -646,7 +728,9 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         new_raw = (new.state if new else "unavailable").lower()
         old_raw = (old.state if old else "unavailable").lower()
 
+        self._watch.sensor_changed(entity_id)
         if new_raw in UNKNOWN_STATES:
+            self._refresh_message()
             self.async_write_ha_state()  # Anzeige (nicht erreichbar) aktualisieren
             return
 
@@ -654,14 +738,12 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         if not new_open:
             # Geschlossen: ab jetzt wieder normal überwacht.
             self._bypassed.discard(entity_id)
-            if self._message_key in ("still_open", "pause_over"):
-                rest = [self._name(e) for e in sorted(self._bypassed)]
-                self._set_message(self._message_key if rest else None, rest)
-            elif self._message_key == "away_blocked":
+            if self._message_key == "away_blocked":
                 rest = self._away_problems()
                 self._set_message("away_blocked" if rest else None, rest)
                 if not rest:
                     persistent_notification.async_dismiss(self.hass, NOTIFY_ID_REJECTED)
+            self._refresh_message()
             self.async_write_ha_state()
             return
 
@@ -672,6 +754,7 @@ class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
         if old_raw in UNKNOWN_STATES:
             # Von "nicht erreichbar" auf "offen": kein Alarm, erst nach dem Schließen überwachen.
             self._bypassed.add(entity_id)
+            self._refresh_message()
             self.async_write_ha_state()
             return
         if old_raw in OPEN_STATES or entity_id in self._bypassed:

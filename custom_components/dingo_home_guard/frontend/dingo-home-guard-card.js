@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.14.0";
+const CARD_VERSION = "0.15.0";
 const LOGO_URL = "/dingo_home_guard/logo.png";
 
 const DEFAULT_COLORS = {
@@ -44,6 +44,10 @@ const TEXTS = {
     lights_check: "Prüfe, ob alle Lampen aus sind …", lights_done: "Geprüft: Alle Alarmlampen sind aus",
     lights_failed: "Nicht alle Lampen sind aus", lights_on: "Noch an", lights_na: "Nicht erreichbar, bitte selbst nachsehen",
     lights_retry: "Nochmal versuchen",
+    down: "Sensor ausgefallen", down_note: "Ein ausgefallener Sensor kann keinen Alarm auslösen. Bitte Batterie und Verbindung prüfen.",
+    n_down: "{n} ausgefallen", battery: "Batterie schwach",
+    history: "Alarm-Verlauf", h_none: "Bisher kein Alarm.", h_running: "läuft noch", h_open: "Ende unbekannt",
+    h_end: "Ausgeschaltet {t}", h_by: "von {n}", h_push: "per Handy-Nachricht",
     no_entity: "Entität nicht gefunden",
   },
   en: {
@@ -73,6 +77,10 @@ const TEXTS = {
     lights_check: "Checking that all lights are off …", lights_done: "Checked: all alarm lights are off",
     lights_failed: "Not all lights are off", lights_on: "Still on", lights_na: "Unavailable, please check yourself",
     lights_retry: "Try again",
+    down: "Sensor failed", down_note: "A failed sensor cannot trigger an alarm. Please check its battery and connection.",
+    n_down: "{n} failed", battery: "Battery low",
+    history: "Alarm history", h_none: "No alarm so far.", h_running: "still running", h_open: "end unknown",
+    h_end: "Turned off {t}", h_by: "by {n}", h_push: "via phone notification",
     no_entity: "Entity not found",
   },
 };
@@ -137,6 +145,7 @@ class DingoHomeGuardCard extends HTMLElement {
     this._hideAway = false; // Hinweis "Abwesend geht noch nicht" ausgeblendet
     this._hideLights = false; // Hinweis "Nicht alle Lampen sind aus" ausgeblendet
     this._showAll = false;
+    this._showHistory = false;
     this._lastKey = "";
   }
 
@@ -319,6 +328,50 @@ class DingoHomeGuardCard extends HTMLElement {
     return `<div class="lights"><button class="pill-btn" data-action="lights_off"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon>${esc(this._t("lights_off"))} (${on.length})</button></div>`;
   }
 
+  // Ausgefallene Sensoren und schwache Batterien, in jedem Modus sichtbar
+  _issuesBlock(a, down) {
+    const low = Array.isArray(a.low_batteries) ? a.low_batteries : [];
+    if (this._info || (!down.length && !low.length)) return "";
+    const chips = (list) => `<div class="open">${list.map((n) => `<span class="chip strong">${esc(n)}</span>`).join("")}</div>`;
+    const downPart = down.length
+      ? `<div class="confirm blocked" role="alert"><div class="ctitle"><ha-icon icon="mdi:wifi-off"></ha-icon>${esc(this._t("down"))}</div>
+          ${chips(down.map((s) => s.name))}<div class="cnote">${esc(this._t("down_note"))}</div></div>`
+      : "";
+    const lowPart = low.length
+      ? `<div class="grp battery"><div class="glabel"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon>${esc(this._t("battery"))}</div>
+          <div class="open">${low.map((b) => `<span class="chip">${esc(b.name)}${b.level == null ? "" : ` · ${esc(b.level)} %`}</span>`).join("")}</div></div>`
+      : "";
+    return downPart + lowPart;
+  }
+
+  _when(iso, withDate = true) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "–";
+    const lang = this._hass?.locale?.language || this._hass?.language || "en";
+    const time = { hour: "2-digit", minute: "2-digit" };
+    return d.toLocaleString(lang, withDate ? { day: "2-digit", month: "2-digit", year: "numeric", ...time } : time);
+  }
+
+  // Alarm-Verlauf (aufklappbar), neueste zuerst
+  _historyBlock(a, state) {
+    if (this._info || this._config.show_history === false || !Array.isArray(a.alarm_history)) return "";
+    const rows = a.alarm_history
+      .map((h, i) => {
+        let end;
+        if (h.end) {
+          const sameDay = new Date(h.start).toDateString() === new Date(h.end).toDateString();
+          end = [this._t("h_end", { t: this._when(h.end, !sameDay) }), h.by ? this._t("h_by", { n: h.by }) : "", h.push ? this._t("h_push") : ""].filter(Boolean).join(" ");
+        } else end = this._t(i === 0 && state === "triggered" ? "h_running" : "h_open");
+        const mode = MODE_OF_STATE[h.mode] ? this._t(MODE_OF_STATE[h.mode]) : "";
+        return `<div class="row"><span>${esc(h.sensor || "–")}<small>${esc([mode, end].filter(Boolean).join(" · "))}</small></span><span class="st na">${esc(this._when(h.start))}</span></div>`;
+      })
+      .join("");
+    return `<div class="all">
+        <button class="toggle" data-toggle="history" aria-expanded="${this._showHistory}"><ha-icon icon="${this._showHistory ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>${esc(this._t("history"))} (${a.alarm_history.length})</button>
+        ${this._showHistory ? `<div class="list">${rows || `<div class="cnote">${esc(this._t("h_none"))}</div>`}</div>` : ""}
+      </div>`;
+  }
+
   // Was der große Knopf gerade tut (null = nichts)
   _bigAction(state) {
     if (this._info) return ["pending", "triggered"].includes(state) ? { action: "alarm_arm_home", hint: "tap_stop" } : null;
@@ -392,7 +445,10 @@ class DingoHomeGuardCard extends HTMLElement {
 
     // Fußzeile: offen-Status und Pause
     const open = a.open_sensors || [];
-    const openTxt = open.length ? this._t("n_open", { n: open.length }) : this._t("all_closed");
+    const downAll = sensors.filter((s) => s.unavailable);
+    const openTxt =
+      [open.length ? this._t("n_open", { n: open.length }) : "", downAll.length ? this._t("n_down", { n: downAll.length }) : ""].filter(Boolean).join(" · ") ||
+      this._t("all_closed");
     const canPause = ["armed_away", "armed_night"].includes(state);
     const pauseBtn = canPause
       ? a.paused
@@ -413,14 +469,14 @@ class DingoHomeGuardCard extends HTMLElement {
     let confirmBlock = "";
     if (this._confirmNight) {
       const problems = this._nightProblems(st);
-      const chips = problems
-        .map((s) => `<span class="chip">${esc(s.name)}${s.unavailable ? ` (${esc(this._t("unavailable"))})` : ""}</span>`)
-        .join("");
+      const chips = (list) => `<div class="open">${list.map((s) => `<span class="chip strong">${esc(s.name)}</span>`).join("")}</div>`;
+      const stillOpen = problems.filter((s) => !s.unavailable);
+      const down = problems.filter((s) => s.unavailable);
       confirmBlock = `<div class="confirm" role="alertdialog">
-          <div class="ctitle"><ha-icon icon="${problems.length ? "mdi:alert" : "mdi:check-circle"}"></ha-icon>${esc(this._t(problems.length ? "night_open" : "night_closed"))}</div>
-          ${problems.length ? `<div class="open">${chips}</div>` : ""}
+          ${problems.length ? "" : `<div class="ctitle"><ha-icon icon="mdi:check-circle"></ha-icon>${esc(this._t("night_closed"))}</div>`}
+          ${stillOpen.length ? `<div class="ctitle"><ha-icon icon="mdi:alert"></ha-icon>${esc(this._t("night_open"))}</div>${chips(stillOpen)}<div class="cnote">${esc(this._t("night_note"))}</div>` : ""}
+          ${down.length ? `<div class="ctitle down"><ha-icon icon="mdi:wifi-off"></ha-icon>${esc(this._t("down"))}</div>${chips(down)}<div class="cnote">${esc(this._t("down_note"))}</div>` : ""}
           <div class="cask">${esc(this._t(problems.length ? "night_ask" : "night_ask_closed"))}</div>
-          ${problems.length ? `<div class="cnote">${esc(this._t("night_note"))}</div>` : ""}
           <div class="cbtns">
             <button class="action" data-confirm="no">${esc(this._t("no"))}</button>
             <button class="action yes" data-confirm="yes">${esc(this._t("yes"))}</button>
@@ -457,7 +513,7 @@ class DingoHomeGuardCard extends HTMLElement {
           ${chipRow(a.message_items)}
           <div class="cnote">${esc(this._t("after_close"))}</div>
         </div>`;
-    } else if (a.message && a.message_key !== "away_blocked") {
+    } else if (a.message && !["away_blocked", "sensor_down"].includes(a.message_key)) {
       msgBlock = `<div class="msg">${esc(a.message)}</div>`;
     }
 
@@ -467,6 +523,10 @@ class DingoHomeGuardCard extends HTMLElement {
     const openBlock = openRest.length
       ? `<div class="open">${openRest.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div>`
       : "";
+
+    // Ausfälle: nicht doppelt zeigen, wenn sie schon in der Liste für Abwesend stehen
+    const listed = listsOpen ? blockers.map((b) => b.name) : [];
+    const issuesBlock = triggered || confirmBlock ? "" : this._issuesBlock(a, downAll.filter((s) => !listed.includes(s.name)));
 
     // Alle Sensoren (optional, aufklappbar)
     let allBlock = "";
@@ -505,14 +565,16 @@ class DingoHomeGuardCard extends HTMLElement {
           ${confirmBlock}
           ${codeBlock}
           ${confirmBlock ? "" : msgBlock}
+          ${issuesBlock}
           ${this._lightsBlock(a, state)}
           ${this._info ? "" : `<div class="segs">${segs}</div>`}
           <div class="foot">
-            <span class="ostate ${open.length ? "has" : ""}">${esc(openTxt)}</span>
+            <span class="ostate ${open.length || downAll.length ? "has" : ""}">${esc(openTxt)}</span>
             ${pauseBtn}
           </div>
           ${confirmBlock || listsOpen ? "" : openBlock}
           ${allBlock}
+          ${this._historyBlock(a, state)}
         </div>
       </ha-card>`;
 
@@ -562,13 +624,14 @@ class DingoHomeGuardCard extends HTMLElement {
         this._render();
       })
     );
-    const toggle = root.querySelector("[data-toggle]");
-    if (toggle)
-      toggle.addEventListener("click", (ev) => {
+    root.querySelectorAll("[data-toggle]").forEach((el) =>
+      el.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        this._showAll = !this._showAll;
+        if (el.dataset.toggle === "history") this._showHistory = !this._showHistory;
+        else this._showAll = !this._showAll;
         this._render();
-      });
+      })
+    );
   }
 
   _css() {
@@ -656,6 +719,7 @@ class DingoHomeGuardCard extends HTMLElement {
       .ctitle ha-icon { --mdc-icon-size: 20px; }
       .blocked { background: rgba(229,72,77,0.10); border-color: rgba(229,72,77,0.45); }
       .blocked .ctitle { color: #FF8A8E; }
+      .ctitle.down { color: #FF8A8E; }
       .close { margin-left:auto; padding: 4px; border: none; background: none; color: #9A9DA4; display:inline-flex; }
       .grp { display:flex; flex-direction:column; gap: 6px; }
       .glabel { display:flex; align-items:center; gap: 6px; font-size: 12.5px; color: #C9CBD0; }
@@ -680,7 +744,7 @@ class DingoHomeGuardCard extends HTMLElement {
         border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13.5px; color:#C9CBD0; }
       .row:last-child { border-bottom: none; }
       .row small { display:block; font-size: 11px; color:#6F737B; margin-top:2px; }
-      .st { font-size: 12.5px; }
+      .st { font-size: 12.5px; white-space: nowrap; }
       .st.ok { color: #7FD1AE; } .st.op { color: #E8C27A; } .st.na { color: #8C8F96; }
       @media (max-width: 420px) {
         .big { width: 96px; height: 96px; }

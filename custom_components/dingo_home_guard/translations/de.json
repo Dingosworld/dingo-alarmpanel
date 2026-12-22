@@ -134,6 +134,8 @@
           "notify_night_home_only": "Nachts nur an Personen, die zu Hause sind",
           "notify_tts": "Laute Sprachansage auf dem Handy (Android)",
           "notify_mode_change": "Lautlose Nachricht bei jedem Moduswechsel",
+          "notify_away_reminder": "Erinnerung, wenn alle weg sind und die Anlage auf Home steht",
+          "notify_sensor_issues": "Warnung bei ausgefallenen Sensoren und schwachen Batterien",
           "notify_channel": "Android-Benachrichtigungskanal",
           "reset_speakers": "Lautsprecher nach dem Alarm zurückstellen",
           "reset_volume": "Lautstärke nach dem Alarm"
@@ -143,6 +145,8 @@
           "repeat_seconds": "In diesem Abstand gehen Push und Skript erneut raus. 0 = nur einmal.",
           "max_minutes": "Danach hören die Wiederholungen auf. Die Anlage bleibt im Zustand Alarm.",
           "notify_tts": "Spricht die Meldung über den Alarm-Kanal, auch im Lautlos-Modus.",
+          "notify_away_reminder": "Kommt 5 Minuten, nachdem die letzte eingetragene Person gegangen ist, mit einem Knopf zum Einschalten. Dafür muss bei den Handys eine Person eingetragen sein.",
+          "notify_sensor_issues": "Ausfälle werden gemeldet, wenn die Anlage scharf ist und der Sensor 5 Minuten fehlt. Batterien ab 15 %.",
           "notify_channel": "Unter diesem Kanal erscheinen die Nachrichten auf Android. Ton und Wichtigkeit stellst du am Handy ein.",
           "reset_speakers": "Diese Lautsprecher bekommen nach Alarmende eine feste Lautstärke, wenn das Alarm-Skript fertig ist. Wichtig für Alexa, weil sie ihre alte Lautstärke nicht verlässlich meldet."
         }

@@ -134,6 +134,8 @@
           "notify_night_home_only": "At night only notify people who are home",
           "notify_tts": "Loud voice message on the phone (Android)",
           "notify_mode_change": "Silent message on every mode change",
+          "notify_away_reminder": "Reminder when everyone is out and the system is set to Home",
+          "notify_sensor_issues": "Warning for failed sensors and low batteries",
           "notify_channel": "Android notification channel",
           "reset_speakers": "Reset speakers after the alarm",
           "reset_volume": "Volume after the alarm"
@@ -143,6 +145,8 @@
           "repeat_seconds": "Push and script are sent again at this interval. 0 = only once.",
           "max_minutes": "After that the repeats stop. The system stays in the alarm state.",
           "notify_tts": "Speaks the message on the alarm stream, even in silent mode.",
+          "notify_away_reminder": "Sent 5 minutes after the last listed person has left, with a button to arm. Requires a person assigned to the phones.",
+          "notify_sensor_issues": "Failures are reported when the system is armed and the sensor has been missing for 5 minutes. Batteries from 15 %.",
           "notify_channel": "Android shows the messages in this channel. Set sound and importance on the phone.",
           "reset_speakers": "These speakers get a fixed volume when the alarm ends and the alarm script has finished. Important for Alexa, which does not report its previous volume reliably."
         }

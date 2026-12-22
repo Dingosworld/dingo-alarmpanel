@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_home_guard"
 NAME = "Dingo Home Guard"
-VERSION = "0.14.0"
+VERSION = "0.15.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -42,6 +42,8 @@ CONF_NOTIFY_NIGHT_HOME_ONLY = "notify_night_home_only"
 CONF_NOTIFY_TTS = "notify_tts"
 CONF_NOTIFY_CHANNEL = "notify_channel"
 CONF_NOTIFY_MODE = "notify_mode_change"  # lautlose Nachricht bei jedem Moduswechsel
+CONF_NOTIFY_ISSUES = "notify_sensor_issues"  # ausgefallene Sensoren, schwache Batterien
+CONF_NOTIFY_REMINDER = "notify_away_reminder"  # alle weg, Anlage steht noch auf Home
 CONF_ALARM_SCRIPT = "alarm_script"
 CONF_REPEAT_SECONDS = "repeat_seconds"
 CONF_MAX_MINUTES = "max_minutes"
@@ -94,6 +96,8 @@ def default_options() -> dict[str, Any]:
         CONF_NOTIFY_NIGHT_HOME_ONLY: True,
         CONF_NOTIFY_TTS: False,
         CONF_NOTIFY_MODE: True,
+        CONF_NOTIFY_ISSUES: True,
+        CONF_NOTIFY_REMINDER: True,
         CONF_NOTIFY_CHANNEL: "dingo_home_guard",
         CONF_ALARM_SCRIPT: None,
         CONF_REPEAT_SECONDS: 30,
@@ -120,6 +124,8 @@ def default_options() -> dict[str, Any]:
 OPEN_STATES = {"on", "unlocked", "open", "opening", "unlocking", "jammed"}
 UNKNOWN_STATES = {"unavailable", "unknown", "none", ""}
 LOCKED_STATE = "locked"
+BATTERY_LOW = 15  # Prozent: ab hier gilt eine Batterie als schwach
+BATTERY_OK = 25  # Prozent: ab hier gilt sie als gewechselt
 
 # --- Dienste ------------------------------------------------------------------
 SERVICE_PAUSE = "pause"
@@ -132,6 +138,13 @@ NOTIFY_ID_REJECTED = f"{DOMAIN}_rejected"
 NOTIFY_ID_ALARM = f"{DOMAIN}_alarm"
 PUSH_TAG = DOMAIN
 PUSH_TAG_MODE = f"{DOMAIN}_mode"  # eigener Tag: überschreibt nie eine Alarm-Meldung
+PUSH_TAG_OUTAGE = f"{DOMAIN}_outage"
+PUSH_TAG_BATTERY = f"{DOMAIN}_battery"
+PUSH_TAG_REMINDER = f"{DOMAIN}_reminder"
+# Knöpfe in den Nachrichten: Die Handy-App meldet sie mit diesem Ereignis zurück.
+EVENT_PUSH_ACTION = "mobile_app_notification_action"
+ACTION_STOP = "DINGO_HOME_GUARD_STOP"
+ACTION_ARM_AWAY = "DINGO_HOME_GUARD_ARM_AWAY"
 
 # --- Texte für Hinweise (Sprache folgt der HA-Systemsprache) ------------------
 MESSAGES: dict[str, dict[str, str]] = {
@@ -155,7 +168,19 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mode_text_armed_home": "Türen und Fenster werden nicht überwacht.",
         "mode_text_disarmed": "Die Alarmanlage ist ausgeschaltet.",
         "mode_still_open": "Noch offen: {items}",
+        "mode_down": "⚠️ Sensor ausgefallen, wird nicht überwacht: {items}",
         "mode_channel": "Alarmanlage Status",
+        "notice_channel": "Alarmanlage Hinweise",
+        "sensor_down": "Sensor ausgefallen, wird nicht überwacht: {items}",
+        "outage_title": "⚠️ Sensor ausgefallen",
+        "outage_message": "Nicht erreichbar und nicht überwacht: {items}",
+        "battery_title": "🪫 Batterie schwach",
+        "battery_message": "Bitte bald wechseln: {items}",
+        "reminder_title": "Alle sind unterwegs",
+        "reminder_message": "Die Alarmanlage steht noch auf Home.",
+        "action_stop": "Alarm ausschalten",
+        "action_arm_away": "Abwesend einschalten",
+        "code_wrong": "Falscher Code. Der Alarm läuft weiter.",
         "mode_armed_away": "Abwesend",
         "mode_armed_night": "Nacht",
         "mode_armed_home": "Home",
@@ -181,7 +206,19 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mode_text_armed_home": "Doors and windows are not monitored.",
         "mode_text_disarmed": "The alarm system is off.",
         "mode_still_open": "Still open: {items}",
+        "mode_down": "⚠️ Sensor failed, not monitored: {items}",
         "mode_channel": "Alarm system status",
+        "notice_channel": "Alarm system notices",
+        "sensor_down": "Sensor failed, not monitored: {items}",
+        "outage_title": "⚠️ Sensor failed",
+        "outage_message": "Unavailable and not monitored: {items}",
+        "battery_title": "🪫 Battery low",
+        "battery_message": "Please replace soon: {items}",
+        "reminder_title": "Everyone is out",
+        "reminder_message": "The alarm system is still set to Home.",
+        "action_stop": "Turn off alarm",
+        "action_arm_away": "Arm Away",
+        "code_wrong": "Wrong code. The alarm keeps running.",
         "mode_armed_away": "Away",
         "mode_armed_night": "Night",
         "mode_armed_home": "Home",

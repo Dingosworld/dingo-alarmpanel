@@ -19,7 +19,7 @@ const T = {
   de: {
     look: "Aussehen der Karte", look_info: "Überschrift, Logo, Farben",
     entity: "Alarmanlage", name: "Überschrift (leer = Sicherheit)", show_logo: "Logo im Kopf zeigen", bar_logo: "Logo zeigen",
-    show_all_sensors: "Liste aller Sensoren anzeigen", colors: "Farben", reset: "Zurücksetzen",
+    show_all_sensors: "Liste aller Sensoren anzeigen", show_history: "Alarm-Verlauf anzeigen", colors: "Farben", reset: "Zurücksetzen",
     color_home: "Home", color_away: "Abwesend", color_night: "Nacht", color_off: "Aus", color_alarm: "Alarm", color_gold: "Akzent",
     alarm_head: "Alarmanlage", alarm_note: "Gilt für die ganze Anlage, egal in welcher Karte du es änderst.",
     loading: "Einstellungen werden geladen …", retry: "Erneut versuchen",
@@ -37,6 +37,8 @@ const T = {
     add_phone: "Handy hinzufügen", no_person: "Keine Person",
     notify_night_home_only: "Nachts nur an Personen, die zu Hause sind",
     notify_mode_change: "Lautlose Nachricht bei jedem Moduswechsel", notify_mode_change_h: "Bei Aus, Home, Nacht und Abwesend, an alle Handys.",
+    notify_away_reminder: "Erinnerung, wenn alle weg sind und die Anlage auf Home steht", notify_away_reminder_h: "Kommt 5 Minuten, nachdem die letzte eingetragene Person gegangen ist, mit einem Knopf zum Einschalten.",
+    notify_sensor_issues: "Warnung bei ausgefallenen Sensoren und schwachen Batterien", notify_sensor_issues_h: "Ausfälle nach 5 Minuten, wenn die Anlage scharf ist. Batterien ab 15 %.",
     notify_tts: "Laute Sprachansage auf dem Handy (Android)", notify_tts_h: "Auch im Lautlos-Modus.",
     notify_channel: "Android-Benachrichtigungskanal", notify_channel_h: "Ton und Wichtigkeit stellst du am Handy ein.",
 
@@ -88,7 +90,7 @@ const T = {
   en: {
     look: "Card appearance", look_info: "Title, logo, colours",
     entity: "Alarm system", name: "Title (empty = Security)", show_logo: "Show logo in the header", bar_logo: "Show logo",
-    show_all_sensors: "Show list of all sensors", colors: "Colours", reset: "Reset",
+    show_all_sensors: "Show list of all sensors", show_history: "Show alarm history", colors: "Colours", reset: "Reset",
     color_home: "Home", color_away: "Away", color_night: "Night", color_off: "Off", color_alarm: "Alarm", color_gold: "Accent",
     alarm_head: "Alarm system", alarm_note: "Applies to the whole system, no matter which card you change it in.",
     loading: "Loading settings …", retry: "Try again",
@@ -106,6 +108,8 @@ const T = {
     add_phone: "Add phone", no_person: "No person",
     notify_night_home_only: "At night only notify people who are home",
     notify_mode_change: "Silent message on every mode change", notify_mode_change_h: "For Off, Home, Night and Away, to all phones.",
+    notify_away_reminder: "Reminder when everyone is out and the system is set to Home", notify_away_reminder_h: "Sent 5 minutes after the last listed person has left, with a button to arm.",
+    notify_sensor_issues: "Warning for failed sensors and low batteries", notify_sensor_issues_h: "Failures after 5 minutes while armed. Batteries from 15 %.",
     notify_tts: "Loud voice message on the phone (Android)", notify_tts_h: "Even in silent mode.",
     notify_channel: "Android notification channel", notify_channel_h: "Set sound and importance on the phone.",
 
@@ -323,16 +327,17 @@ class DingoHomeGuardCardEditor extends HTMLElement {
       { name: "name", selector: { text: {} } },
       { name: "show_logo", selector: { boolean: {} } },
       { name: "show_all_sensors", selector: { boolean: {} } },
+      { name: "show_history", selector: { boolean: {} } },
     ].filter((s) => !this._hidden.includes(s.name));
     const names = schema.map((s) => s.name);
     const section = this._section("look", "mdi:palette", this._t("look"), () => this._t("look_info"), () => {
-      const data = { show_logo: true, show_all_sensors: false };
+      const data = { show_logo: true, show_all_sensors: false, show_history: true };
       for (const n of names) if (this._config[n] !== undefined) data[n] = this._config[n];
       const form = this._form(schema, data, (value) => {
         const next = { ...this._config };
         for (const n of names) {
           const v = value[n];
-          const std = n === "show_logo" ? v === true : n === "show_all_sensors" ? v === false : false;
+          const std = ["show_logo", "show_history"].includes(n) ? v === true : n === "show_all_sensors" ? v === false : false;
           if (v === undefined || v === "" || std) {
             if (n !== "entity") delete next[n];
           } else next[n] = v;
@@ -677,6 +682,8 @@ class DingoHomeGuardCardEditor extends HTMLElement {
       table,
       add,
       this._draftForm([
+        { name: "notify_away_reminder", selector: { boolean: {} } },
+        { name: "notify_sensor_issues", selector: { boolean: {} } },
         { name: "notify_mode_change", selector: { boolean: {} } },
         { name: "notify_night_home_only", selector: { boolean: {} } },
         { name: "notify_tts", selector: { boolean: {} } },
@@ -783,11 +790,15 @@ class DingoHomeGuardInfoCardEditor extends DingoHomeGuardCardEditor {
   get _lookOnly() {
     return true;
   }
+
+  get _hidden() {
+    return ["show_history"];
+  }
 }
 
 class DingoHomeGuardBarCardEditor extends DingoHomeGuardInfoCardEditor {
   get _hidden() {
-    return ["show_all_sensors"];
+    return ["show_all_sensors", "show_history"];
   }
 
   _t(key, vars) {
