@@ -39,7 +39,7 @@ entity: alarm_control_panel.dingo_alarmpanel
 show_all_sensors: true
 ```
 
-**Infokarte für Gäste** `custom:dingo-alarmpanel-info-card` (ab 0.12.0): Zeigt Modus, Countdown und offene Sensoren, aber ohne Modusleiste. Bedienen lässt sich nur: die Pause bei Abwesend und Nacht, einen Alarm (oder den Countdown davor) ausschalten, danach steht die Anlage auf Home, und die Alarmbeleuchtung ausschalten. Die Karte blendet die anderen Knöpfe nur aus. Sie ist keine Zugriffssperre: Wer in Home Assistant angemeldet ist, kann die Anlage auch auf anderen Wegen bedienen. Dagegen hilft ein Code.
+**Infokarte für Gäste** `custom:dingo-alarmpanel-info-card` (ab 0.12.0): Zeigt Modus, Countdown und offene Sensoren, aber ohne Modusleiste. Bedienen lässt sich nur: die Pause bei Abwesend und Nacht, einen Alarm (oder den Countdown davor) ausschalten, danach steht die Anlage auf Home, und die Alarmbeleuchtung ausschalten. Die Karte blendet die anderen Knöpfe nur aus. Sie ist keine Zugriffssperre: Wer in Home Assistant angemeldet ist, kann die Anlage auch auf anderen Wegen bedienen. Ein Code schützt dann das Ausschalten und die Pause, auch auf dieser Karte.
 
 ```yaml
 type: custom:dingo-alarmpanel-info-card
