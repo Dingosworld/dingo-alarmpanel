@@ -22,7 +22,7 @@
       this.innerHTML = `<svg viewBox="0 0 24 24" style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)"><path fill="currentColor" d="${p}"/></svg>`;
     }
   });
-  await import("../../custom_components/dingo_alarmpanel/frontend/dingo-alarmpanel-card.js");
+  await import("../../custom_components/dingo_home_guard/frontend/dingo-home-guard-card.js");
 
   const sensors = [
     ["Haustür", 1, 1], ["Terrasse", 1, 1], ["Fenster Küche", 1, 1], ["Fenster Wohnzimmer", 1, 1], ["Garagentor", 1, 1],
@@ -57,9 +57,9 @@
   const grid = document.querySelector(".grid");
   for (const [state, attributes, cap] of cases) {
     const wrap = document.createElement("div");
-    const card = document.createElement("dingo-alarmpanel-" + (kind ? kind + "-card" : "card"));
-    card.setConfig({ entity: "alarm_control_panel.dingo_alarmpanel", logo: "../../custom_components/dingo_alarmpanel/brand/icon.png" });
-    card.hass = { language: "de", locale: { language: "de" }, states: { "alarm_control_panel.dingo_alarmpanel": { state, attributes, last_updated: state } }, callService: async () => {} };
+    const card = document.createElement("dingo-home-guard-" + (kind ? kind + "-card" : "card"));
+    card.setConfig({ entity: "alarm_control_panel.dingo_home_guard", logo: "../../custom_components/dingo_home_guard/brand/icon.png" });
+    card.hass = { language: "de", locale: { language: "de" }, states: { "alarm_control_panel.dingo_home_guard": { state, attributes, last_updated: state } }, callService: async () => {} };
     wrap.append(card);
     const c = document.createElement("div"); c.className = "cap"; c.textContent = cap; wrap.append(c);
     grid.append(wrap);

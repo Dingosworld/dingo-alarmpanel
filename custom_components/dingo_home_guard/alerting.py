@@ -132,7 +132,7 @@ class Alerter:
         if self._speaker_task and not self._speaker_task.done():
             return  # vorige Runde läuft noch
         self._speaker_task = self.hass.async_create_background_task(
-            self._speaker_round(source), "dingo_alarmpanel_speakers"
+            self._speaker_round(source), "dingo_home_guard_speakers"
         )
 
     async def _stop_speakers(self) -> None:
@@ -170,7 +170,7 @@ class Alerter:
         mode_name = self._t(f"mode_{mode}")
         title = self._t("push_title")
         message = self._t("push_message", name=source, mode=mode_name)
-        channel = str(self.opts.get(CONF_NOTIFY_CHANNEL) or "dingo_alarm")
+        channel = str(self.opts.get(CONF_NOTIFY_CHANNEL) or "dingo_home_guard")
         tts = bool(self.opts.get(CONF_NOTIFY_TTS))
 
         for target in self._targets(mode):
@@ -249,7 +249,7 @@ class Alerter:
             )
         if self.opts.get(CONF_RESET_SPEAKERS):
             self._reset_task = self.hass.async_create_background_task(
-                self._reset_volume(), "dingo_alarmpanel_reset_volume"
+                self._reset_volume(), "dingo_home_guard_reset_volume"
             )
 
     async def _reset_volume(self) -> None:

@@ -1,4 +1,4 @@
-"""Dingo Alarmpanel: universelle Alarmanlage für Home Assistant."""
+"""Dingo Home Guard: universelle Alarmanlage für Home Assistant."""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ PLATFORMS: list[Platform] = [Platform.ALARM_CONTROL_PANEL]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-CARD_FILE = "dingo-alarmpanel-card.js"
+CARD_FILE = "dingo-home-guard-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILE}"
-EDITOR_FILE = "dingo-alarmpanel-editor.js"
+EDITOR_FILE = "dingo-home-guard-editor.js"
 EDITOR_URL = f"/{DOMAIN}/{EDITOR_FILE}"
 LOGO_URL = f"/{DOMAIN}/logo.png"
 

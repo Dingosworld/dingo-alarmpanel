@@ -174,7 +174,7 @@ class AlarmLights:
         self._cancel_timers()
         self._status = STATUS_SWITCHING
         self._task = self.hass.async_create_background_task(
-            self._run(targets), "dingo_alarmpanel_lights_off"
+            self._run(targets), "dingo_home_guard_lights_off"
         )
         self._on_change()
 

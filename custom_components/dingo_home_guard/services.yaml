@@ -1,7 +1,7 @@
 pause:
   target:
     entity:
-      integration: dingo_alarmpanel
+      integration: dingo_home_guard
       domain: alarm_control_panel
   fields:
     code:
@@ -13,13 +13,13 @@ pause:
 resume:
   target:
     entity:
-      integration: dingo_alarmpanel
+      integration: dingo_home_guard
       domain: alarm_control_panel
 
 cancel:
   target:
     entity:
-      integration: dingo_alarmpanel
+      integration: dingo_home_guard
       domain: alarm_control_panel
   fields:
     code:
@@ -31,5 +31,5 @@ cancel:
 lights_off:
   target:
     entity:
-      integration: dingo_alarmpanel
+      integration: dingo_home_guard
       domain: alarm_control_panel

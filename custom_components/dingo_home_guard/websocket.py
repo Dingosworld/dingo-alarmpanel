@@ -159,7 +159,7 @@ SAVE_SCHEMA = vol.Schema(
         vol.Optional(CONF_NOTIFY_NIGHT_HOME_ONLY): bool,
         vol.Optional(CONF_NOTIFY_TTS): bool,
         vol.Optional(CONF_NOTIFY_MODE): bool,
-        vol.Optional(CONF_NOTIFY_CHANNEL): vol.All(_text, lambda v: v or "dingo_alarm"),
+        vol.Optional(CONF_NOTIFY_CHANNEL): vol.All(_text, lambda v: v or "dingo_home_guard"),
         vol.Optional(CONF_ALARM_SCRIPT): _optional(cv.entity_domain("script")),
         vol.Optional(CONF_REPEAT_SECONDS): _number(0, 3600),
         vol.Optional(CONF_MAX_MINUTES): _number(0, 240),

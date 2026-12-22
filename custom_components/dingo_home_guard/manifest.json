@@ -1,14 +1,14 @@
 {
-  "domain": "dingo_alarmpanel",
-  "name": "Dingo Alarmpanel",
+  "domain": "dingo_home_guard",
+  "name": "Dingo Home Guard",
   "codeowners": ["@Dingosworld"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api"],
-  "documentation": "https://github.com/Dingosworld/dingo-alarmpanel",
+  "documentation": "https://github.com/Dingosworld/dingo-home-guard",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/Dingosworld/dingo-alarmpanel/issues",
+  "issue_tracker": "https://github.com/Dingosworld/dingo-home-guard/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.13.0"
+  "version": "0.14.0"
 }

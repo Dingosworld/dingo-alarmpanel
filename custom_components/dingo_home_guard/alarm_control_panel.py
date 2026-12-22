@@ -76,7 +76,7 @@ BASE_MODES = {S.DISARMED, S.ARMED_HOME, S.ARMED_AWAY, S.ARMED_NIGHT}
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    async_add_entities([DingoAlarmPanel(hass, entry)])
+    async_add_entities([DingoHomeGuardPanel(hass, entry)])
 
     platform = entity_platform.async_get_current_platform()
     code_schema = {vol.Optional("code"): cv.string}
@@ -104,7 +104,7 @@ def _in_window(now: time, start: time | None, end: time | None) -> bool:
     return now >= start or now <= end
 
 
-class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
+class DingoHomeGuardPanel(AlarmControlPanelEntity, RestoreEntity):
     """Eine Alarmanlage mit den Modi Home, Abwesend, Nacht und Aus."""
 
     _attr_has_entity_name = True
@@ -126,7 +126,7 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=NAME,
             manufacturer="Dingosworld",
-            model="Alarmpanel",
+            model="Alarmanlage",
             sw_version=VERSION,
         )
         code = str(self._opts.get(CONF_CODE) or "")

@@ -2,18 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Dingo Alarmpanel",
+        "title": "Dingo Home Guard",
         "description": "Legt die Alarmanlage an. Sensoren, Schlösser und alle Einstellungen trägst du danach über \"Konfigurieren\" ein."
       }
     },
     "abort": {
-      "single_instance_allowed": "Dingo Alarmpanel ist schon eingerichtet."
+      "single_instance_allowed": "Dingo Home Guard ist schon eingerichtet."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Dingo Alarmpanel – Einstellungen",
+        "title": "Dingo Home Guard – Einstellungen",
         "description": "Wähle einen Bereich. Änderungen werden erst mit \"Speichern und schließen\" übernommen.",
         "menu_options": {
           "sensors": "Sensoren (Fenster, Türen, Bewegung)",

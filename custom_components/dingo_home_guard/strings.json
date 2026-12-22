@@ -2,18 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Dingo Alarmpanel",
+        "title": "Dingo Home Guard",
         "description": "Creates the alarm system. Add sensors, locks and all settings afterwards via \"Configure\"."
       }
     },
     "abort": {
-      "single_instance_allowed": "Dingo Alarmpanel is already set up."
+      "single_instance_allowed": "Dingo Home Guard is already set up."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Dingo Alarmpanel – Settings",
+        "title": "Dingo Home Guard – Settings",
         "description": "Choose a section. Changes are applied only with \"Save and close\".",
         "menu_options": {
           "sensors": "Sensors (windows, doors, motion)",

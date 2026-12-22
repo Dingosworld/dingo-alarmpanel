@@ -1,5 +1,5 @@
 /*
- * Dingo Alarmpanel: Editor im Bearbeitungsmodus der Karte.
+ * Dingo Home Guard: Editor im Bearbeitungsmodus der Karte.
  * Wird von der Karte erst geladen, wenn jemand sie bearbeitet.
  *
  * Aussehen        -> steht in der Karte (Speichern-Knopf des Dashboards)
@@ -18,7 +18,7 @@ const COLORS = {
 const T = {
   de: {
     look: "Aussehen der Karte", look_info: "Überschrift, Logo, Farben",
-    entity: "Alarmpanel", name: "Überschrift (leer = Sicherheit)", show_logo: "Logo im Kopf zeigen", bar_logo: "Logo zeigen",
+    entity: "Alarmanlage", name: "Überschrift (leer = Sicherheit)", show_logo: "Logo im Kopf zeigen", bar_logo: "Logo zeigen",
     show_all_sensors: "Liste aller Sensoren anzeigen", colors: "Farben", reset: "Zurücksetzen",
     color_home: "Home", color_away: "Abwesend", color_night: "Nacht", color_off: "Aus", color_alarm: "Alarm", color_gold: "Akzent",
     alarm_head: "Alarmanlage", alarm_note: "Gilt für die ganze Anlage, egal in welcher Karte du es änderst.",
@@ -80,14 +80,14 @@ const T = {
     err_busy: "Gerade läuft ein Countdown, eine Pause oder ein Alarm. Bitte erst beenden, dann speichern.",
     err_invalid: "Bitte prüfen: {f}", err_window_incomplete: "Zeitfenster: Bitte beide Zeiten ausfüllen oder beide leer lassen.",
     err_state_missing: "Nachtmodus: Bitte den Zustand des Geräts eintragen.",
-    err_not_found: "Die Integration Dingo Alarmpanel ist nicht eingerichtet.",
+    err_not_found: "Die Integration Dingo Home Guard ist nicht eingerichtet.",
     err_unknown_command: "Die Integration ist noch nicht auf dem neuen Stand. Bitte Home Assistant neu starten.",
     err_unauthorized: "Die Alarm-Einstellungen können nur Administratoren ändern.",
     err_other: "Das hat nicht geklappt: {f}",
   },
   en: {
     look: "Card appearance", look_info: "Title, logo, colours",
-    entity: "Alarm panel", name: "Title (empty = Security)", show_logo: "Show logo in the header", bar_logo: "Show logo",
+    entity: "Alarm system", name: "Title (empty = Security)", show_logo: "Show logo in the header", bar_logo: "Show logo",
     show_all_sensors: "Show list of all sensors", colors: "Colours", reset: "Reset",
     color_home: "Home", color_away: "Away", color_night: "Night", color_off: "Off", color_alarm: "Alarm", color_gold: "Accent",
     alarm_head: "Alarm system", alarm_note: "Applies to the whole system, no matter which card you change it in.",
@@ -149,7 +149,7 @@ const T = {
     err_busy: "A countdown, a pause or an alarm is running. Please end it first, then save.",
     err_invalid: "Please check: {f}", err_window_incomplete: "Time window: fill in both times or leave both empty.",
     err_state_missing: "Night mode: please enter the state of the device.",
-    err_not_found: "The Dingo Alarmpanel integration is not set up.",
+    err_not_found: "The Dingo Home Guard integration is not set up.",
     err_unknown_command: "The integration is not up to date yet. Please restart Home Assistant.",
     err_unauthorized: "Only administrators can change the alarm settings.",
     err_other: "That did not work: {f}",
@@ -185,7 +185,7 @@ async function ensureForm() {
     const card = await helpers?.createCardElement({ type: "entities", entities: [] });
     await card?.constructor?.getConfigElement?.();
   } catch (err) {
-    console.warn("dingo-alarmpanel: ha-form", err);
+    console.warn("dingo-home-guard: ha-form", err);
   }
   await Promise.race([customElements.whenDefined("ha-form"), new Promise((r) => setTimeout(r, 5000))]);
 }
@@ -193,7 +193,7 @@ async function ensureForm() {
 const entitySel = (domain, extra = {}) => ({ entity: { ...(domain ? { filter: [{ domain }] } : {}), ...extra } });
 const num = (min, max, unit, step = 1, mode = "box") => ({ number: { min, max, step, unit_of_measurement: unit, mode } });
 
-class DingoAlarmpanelCardEditor extends HTMLElement {
+class DingoHomeGuardCardEditor extends HTMLElement {
   // Infokarte: nur das Aussehen, keine Alarm-Einstellungen
   get _lookOnly() {
     return false;
@@ -319,7 +319,7 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
   _fillLook() {
     if (!this._look) return;
     const schema = [
-      { name: "entity", required: true, selector: { entity: { filter: [{ domain: "alarm_control_panel", integration: "dingo_alarmpanel" }] } } },
+      { name: "entity", required: true, selector: { entity: { filter: [{ domain: "alarm_control_panel", integration: "dingo_home_guard" }] } } },
       { name: "name", selector: { text: {} } },
       { name: "show_logo", selector: { boolean: {} } },
       { name: "show_all_sensors", selector: { boolean: {} } },
@@ -375,7 +375,7 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
       return;
     }
     try {
-      this._take(await this._hass.callWS({ type: "dingo_alarmpanel/config/get" }));
+      this._take(await this._hass.callWS({ type: "dingo_home_guard/config/get" }));
       if (parked) {
         this._server.revision = parked.revision;
         this._draft = { ...this._draft, ...parked.draft };
@@ -432,7 +432,7 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
     this._drawBar();
     try {
       const answer = await this._hass.callWS({
-        type: "dingo_alarmpanel/config/save",
+        type: "dingo_home_guard/config/save",
         revision: this._server.revision,
         config: this._changes(),
       });
@@ -779,13 +779,13 @@ const CSS = `
   }
 `;
 
-class DingoAlarmpanelInfoCardEditor extends DingoAlarmpanelCardEditor {
+class DingoHomeGuardInfoCardEditor extends DingoHomeGuardCardEditor {
   get _lookOnly() {
     return true;
   }
 }
 
-class DingoAlarmpanelBarCardEditor extends DingoAlarmpanelInfoCardEditor {
+class DingoHomeGuardBarCardEditor extends DingoHomeGuardInfoCardEditor {
   get _hidden() {
     return ["show_all_sensors"];
   }
@@ -795,8 +795,8 @@ class DingoAlarmpanelBarCardEditor extends DingoAlarmpanelInfoCardEditor {
   }
 }
 
-if (!customElements.get("dingo-alarmpanel-card-editor")) {
-  customElements.define("dingo-alarmpanel-bar-card-editor", DingoAlarmpanelBarCardEditor);
-  customElements.define("dingo-alarmpanel-info-card-editor", DingoAlarmpanelInfoCardEditor);
-  customElements.define("dingo-alarmpanel-card-editor", DingoAlarmpanelCardEditor);
+if (!customElements.get("dingo-home-guard-card-editor")) {
+  customElements.define("dingo-home-guard-bar-card-editor", DingoHomeGuardBarCardEditor);
+  customElements.define("dingo-home-guard-info-card-editor", DingoHomeGuardInfoCardEditor);
+  customElements.define("dingo-home-guard-card-editor", DingoHomeGuardCardEditor);
 }

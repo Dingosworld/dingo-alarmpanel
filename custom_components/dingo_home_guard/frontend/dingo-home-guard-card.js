@@ -1,11 +1,11 @@
 /*
- * Dingo Alarmpanel Card
- * Dashboard-Karte für die Integration "Dingo Alarmpanel".
+ * Dingo Home Guard Card
+ * Dashboard-Karte für die Integration "Dingo Home Guard".
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.10.0";
-const LOGO_URL = "/dingo_alarmpanel/logo.png";
+const CARD_VERSION = "0.14.0";
+const LOGO_URL = "/dingo_home_guard/logo.png";
 
 const DEFAULT_COLORS = {
   color_home: "#7FD1AE",
@@ -123,7 +123,7 @@ function mmss(total) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-class DingoAlarmpanelCard extends HTMLElement {
+class DingoHomeGuardCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -146,16 +146,16 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    const found = Object.keys(hass?.states || {}).find((e) => e.startsWith("alarm_control_panel.dingo_alarmpanel"));
-    return { entity: found || "alarm_control_panel.dingo_alarmpanel" };
+    const found = Object.keys(hass?.states || {}).find((e) => e.startsWith("alarm_control_panel.dingo_home_guard"));
+    return { entity: found || "alarm_control_panel.dingo_home_guard" };
   }
 
   // Editor erst laden, wenn jemand die Karte bearbeitet (gleiche Version wie die Karte)
   static async getConfigElement() {
-    const url = new URL("dingo-alarmpanel-editor.js", import.meta.url);
+    const url = new URL("dingo-home-guard-editor.js", import.meta.url);
     url.search = new URL(import.meta.url).search;
     await import(url.href);
-    return document.createElement("dingo-alarmpanel-card-editor");
+    return document.createElement("dingo-home-guard-card-editor");
   }
 
   setConfig(config) {
@@ -233,7 +233,7 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 
   async _run(action, code) {
-    const domain = ["pause", "resume", "cancel", "lights_off"].includes(action) ? "dingo_alarmpanel" : "alarm_control_panel";
+    const domain = ["pause", "resume", "cancel", "lights_off"].includes(action) ? "dingo_home_guard" : "alarm_control_panel";
     const data = { entity_id: this._config.entity };
     if (code) data.code = code;
     this._error = "";
@@ -250,7 +250,7 @@ class DingoAlarmpanelCard extends HTMLElement {
 
   // HA liefert Fehlertexte immer auf Englisch, deshalb eigene Texte über den Schlüssel
   _errorText(err, action) {
-    const key = err?.translation_domain === "dingo_alarmpanel" ? err.translation_key : null;
+    const key = err?.translation_domain === "dingo_home_guard" ? err.translation_key : null;
     const msgKey = this._hass.states[this._config.entity]?.attributes.message_key;
     if (key === "away_blocked" || (action === "alarm_arm_away" && msgKey === "away_blocked")) return ""; // eigene Liste
     const own = key ? this._t(`err_${key}`) : "";
@@ -692,14 +692,14 @@ class DingoAlarmpanelCard extends HTMLElement {
 }
 
 // Für Gäste: gleiche Anzeige, aber ohne Modusleiste
-class DingoAlarmpanelInfoCard extends DingoAlarmpanelCard {
+class DingoHomeGuardInfoCard extends DingoHomeGuardCard {
   get _info() {
     return true;
   }
 
   static async getConfigElement() {
-    await DingoAlarmpanelCard.getConfigElement();
-    return document.createElement("dingo-alarmpanel-info-card-editor");
+    await DingoHomeGuardCard.getConfigElement();
+    return document.createElement("dingo-home-guard-info-card-editor");
   }
 
   getCardSize() {
@@ -708,10 +708,10 @@ class DingoAlarmpanelInfoCard extends DingoAlarmpanelCard {
 }
 
 // Schmale Leiste: links das Logo, rechts der Status. Reine Anzeige, nichts bedienbar.
-class DingoAlarmpanelBarCard extends DingoAlarmpanelCard {
+class DingoHomeGuardBarCard extends DingoHomeGuardCard {
   static async getConfigElement() {
-    await DingoAlarmpanelCard.getConfigElement();
-    return document.createElement("dingo-alarmpanel-bar-card-editor");
+    await DingoHomeGuardCard.getConfigElement();
+    return document.createElement("dingo-home-guard-bar-card-editor");
   }
 
   getCardSize() {
@@ -773,31 +773,31 @@ class DingoAlarmpanelBarCard extends DingoAlarmpanelCard {
   }
 }
 
-if (!customElements.get("dingo-alarmpanel-card")) {
-  customElements.define("dingo-alarmpanel-card", DingoAlarmpanelCard);
-  customElements.define("dingo-alarmpanel-info-card", DingoAlarmpanelInfoCard);
-  customElements.define("dingo-alarmpanel-bar-card", DingoAlarmpanelBarCard);
+if (!customElements.get("dingo-home-guard-card")) {
+  customElements.define("dingo-home-guard-card", DingoHomeGuardCard);
+  customElements.define("dingo-home-guard-info-card", DingoHomeGuardInfoCard);
+  customElements.define("dingo-home-guard-bar-card", DingoHomeGuardBarCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "dingo-alarmpanel-card",
-    name: "Dingo Alarmpanel",
-    description: "Steuerung für Dingo Alarmpanel: Modi, Pause, Countdown, Hinweise.",
+    type: "dingo-home-guard-card",
+    name: "Dingo Home Guard",
+    description: "Steuerung für Dingo Home Guard: Modi, Pause, Countdown, Hinweise.",
     preview: true,
-    documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
+    documentationURL: "https://github.com/Dingosworld/dingo-home-guard",
   });
   window.customCards.push({
-    type: "dingo-alarmpanel-info-card",
-    name: "Dingo Alarmpanel Info",
+    type: "dingo-home-guard-info-card",
+    name: "Dingo Home Guard Info",
     description: "Für Gäste: Status sehen, Alarm ausschalten, Pause, Alarmbeleuchtung. Ohne Moduswechsel.",
     preview: true,
-    documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
+    documentationURL: "https://github.com/Dingosworld/dingo-home-guard",
   });
   window.customCards.push({
-    type: "dingo-alarmpanel-bar-card",
-    name: "Dingo Alarmpanel Leiste",
+    type: "dingo-home-guard-bar-card",
+    name: "Dingo Home Guard Leiste",
     description: "Schmale Leiste: links das Logo, rechts der aktuelle Status. Reine Anzeige.",
     preview: true,
-    documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
+    documentationURL: "https://github.com/Dingosworld/dingo-home-guard",
   });
-  console.info(`%c DINGO-ALARMPANEL-CARD %c ${CARD_VERSION} `, "background:#7FB8E6;color:#000", "background:#1C1D21;color:#fff");
+  console.info(`%c DINGO-HOME-GUARD-CARD %c ${CARD_VERSION} `, "background:#7FB8E6;color:#000", "background:#1C1D21;color:#fff");
 }

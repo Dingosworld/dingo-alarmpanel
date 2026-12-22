@@ -1,4 +1,4 @@
-"""Einrichtung und Backend-Menüs für Dingo Alarmpanel."""
+"""Einrichtung und Backend-Menüs für Dingo Home Guard."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ NIGHT_SCHEMA = vol.Schema(
 )
 
 
-class DingoAlarmpanelConfigFlow(ConfigFlow, domain=DOMAIN):
+class DingoHomeGuardConfigFlow(ConfigFlow, domain=DOMAIN):
     """Erste Einrichtung: nur bestätigen, alles Weitere im Backend-Menü."""
 
     VERSION = 1
@@ -131,10 +131,10 @@ class DingoAlarmpanelConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        return DingoAlarmpanelOptionsFlow()
+        return DingoHomeGuardOptionsFlow()
 
 
-class DingoAlarmpanelOptionsFlow(OptionsFlow):
+class DingoHomeGuardOptionsFlow(OptionsFlow):
     """Backend: Menü mit Sensoren, Schlössern, Allgemein und Nacht."""
 
     def __init__(self) -> None:
@@ -387,7 +387,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
             self.opts[CONF_NOTIFY_NIGHT_HOME_ONLY] = bool(user_input.get(CONF_NOTIFY_NIGHT_HOME_ONLY))
             self.opts[CONF_NOTIFY_TTS] = bool(user_input.get(CONF_NOTIFY_TTS))
             self.opts[CONF_NOTIFY_MODE] = bool(user_input.get(CONF_NOTIFY_MODE))
-            self.opts[CONF_NOTIFY_CHANNEL] = str(user_input.get(CONF_NOTIFY_CHANNEL) or "dingo_alarm").strip()
+            self.opts[CONF_NOTIFY_CHANNEL] = str(user_input.get(CONF_NOTIFY_CHANNEL) or "dingo_home_guard").strip()
             return await self.async_step_init()
         schema = vol.Schema(
             {
@@ -454,7 +454,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
         own = [
             st.entity_id
             for st in self.hass.states.async_all("alarm_control_panel")
-            if st.entity_id.startswith("alarm_control_panel.dingo_alarmpanel")
+            if st.entity_id.startswith("alarm_control_panel.dingo_home_guard")
         ]
         choice = SelectSelector(
             SelectSelectorConfig(options=CAM_CHOICES, mode=SelectSelectorMode.DROPDOWN, translation_key="camera_mode")

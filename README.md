@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/custom_components/dingo_alarmpanel/brand/icon@2x.png" width="120" align="right" alt="Dingo Alarmpanel">
+<img src="https://raw.githubusercontent.com/Dingosworld/dingo-home-guard/main/custom_components/dingo_home_guard/brand/icon@2x.png" width="120" align="right" alt="Dingo Home Guard">
 
-# Dingo Alarmpanel
+# Dingo Home Guard
 
 **Eine Alarmanlage für Home Assistant, aus den Geräten, die du schon hast.**
 
@@ -8,7 +8,10 @@ Fenster- und Türkontakte, Bewegungsmelder, Schlösser, Lampen, Lautsprecher und
 
 *[English version below](#english)*
 
-![Hauptkarte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/karte.png)
+> Hieß bis Version 0.13.0 „Dingo Alarmpanel“. Beim Umstieg richtest du die Integration einmal neu ein und passt die Karten an.
+> Formerly "Dingo Alarmpanel" (up to 0.13.0). When switching, set up the integration again and update your cards.
+
+![Hauptkarte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-home-guard/main/docs/vorschau/karte.png)
 
 **Inhalt:** [So funktioniert es](#so-funktioniert-es) · [Die drei Karten](#die-drei-karten) · [Installation](#installation) · [Einrichten](#einrichten) · [Alle Funktionen](#alle-funktionen-im-überblick) · [Gut zu wissen](#gut-zu-wissen) · [Für Fortgeschrittene](#für-fortgeschrittene)
 
@@ -31,40 +34,40 @@ Du wählst einen von vier Modi:
 
 ## Die drei Karten
 
-Alle Karten werden mit der Integration installiert. Du findest sie beim Hinzufügen einer Karte unter „Dingo Alarmpanel“. Der Rand leuchtet in der Farbe des Modus, bei Alarm rot.
+Alle Karten werden mit der Integration installiert. Du findest sie beim Hinzufügen einer Karte unter „Dingo Home Guard“. Der Rand leuchtet in der Farbe des Modus, bei Alarm rot.
 
 ### 1. Hauptkarte: alles bedienen
 
 Das Bild ganz oben. Hier schaltest du zwischen den Modi um, startest die Pause und siehst offene Fenster und Türen. Der große Knopf in der Mitte bringt dich von Abwesend oder Nacht zurück auf Home und schaltet einen Alarm aus. Administratoren können im Bearbeitungsmodus der Karte auch die ganze Alarmanlage einstellen.
 
 ```yaml
-type: custom:dingo-alarmpanel-card
-entity: alarm_control_panel.dingo_alarmpanel
+type: custom:dingo-home-guard-card
+entity: alarm_control_panel.dingo_home_guard
 show_all_sensors: true
 ```
 
 ### 2. Gästekarte: ansehen und im Notfall reagieren
 
-![Gästekarte: Nacht, Abwesend mit Pause, Alarm, nach dem Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/gast.png)
+![Gästekarte: Nacht, Abwesend mit Pause, Alarm, nach dem Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-home-guard/main/docs/vorschau/gast.png)
 
 Für Besuch oder Kinder. Die Karte zeigt den Status und offene Sensoren, hat aber keine Modusleiste. Möglich sind nur: Pause starten und beenden, einen Alarm oder den Countdown davor ausschalten und die Alarmbeleuchtung ausschalten.
 
 > Die Karte blendet die übrigen Knöpfe nur aus und ist keine Zugriffssperre. Wer in Home Assistant angemeldet ist, kann die Anlage auch auf anderen Wegen bedienen. Mit einem Code schützt du das Ausschalten und die Pause, auch auf dieser Karte.
 
 ```yaml
-type: custom:dingo-alarmpanel-info-card
-entity: alarm_control_panel.dingo_alarmpanel
+type: custom:dingo-home-guard-info-card
+entity: alarm_control_panel.dingo_home_guard
 ```
 
 ### 3. Schmale Leiste: Status auf einen Blick
 
-![Schmale Leiste in allen Zuständen](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/leiste.png)
+![Schmale Leiste in allen Zuständen](https://raw.githubusercontent.com/Dingosworld/dingo-home-guard/main/docs/vorschau/leiste.png)
 
 Nur 60 Pixel hoch, für die Startseite oder ein Tablet. Sie zeigt Modus, Countdown, Pause und Alarm. Bedienen lässt sich hier nichts.
 
 ```yaml
-type: custom:dingo-alarmpanel-bar-card
-entity: alarm_control_panel.dingo_alarmpanel
+type: custom:dingo-home-guard-bar-card
+entity: alarm_control_panel.dingo_home_guard
 name: Sicherheit
 ```
 
@@ -73,10 +76,10 @@ name: Sicherheit
 Du brauchst Home Assistant ab Version 2025.1 und [HACS](https://hacs.xyz).
 
 1. In HACS oben rechts auf die drei Punkte tippen und **Benutzerdefinierte Repositories** öffnen.
-2. `https://github.com/Dingosworld/dingo-alarmpanel` eintragen, Typ **Integration**, hinzufügen.
-3. „Dingo Alarmpanel“ suchen und herunterladen. Das Projekt ist noch in der Vorabphase, wähle die [neueste Version](https://github.com/Dingosworld/dingo-alarmpanel/releases) aus.
+2. `https://github.com/Dingosworld/dingo-home-guard` eintragen, Typ **Integration**, hinzufügen.
+3. „Dingo Home Guard“ suchen und herunterladen. Das Projekt ist noch in der Vorabphase, wähle die [neueste Version](https://github.com/Dingosworld/dingo-home-guard/releases) aus.
 4. Home Assistant neu starten.
-5. **Einstellungen → Geräte & Dienste → Integration hinzufügen** und „Dingo Alarmpanel“ auswählen.
+5. **Einstellungen → Geräte & Dienste → Integration hinzufügen** und „Dingo Home Guard“ auswählen.
 
 Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu öffnen.
 
@@ -136,20 +139,20 @@ Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu ö
 - Die Anlage läuft in Home Assistant. Fällt der Server, der Strom oder das Funknetz der Sensoren aus, gibt es keinen Alarm. Sie ersetzt keine zertifizierte Einbruchmeldeanlage.
 - Ein Sensor, der nicht erreichbar ist (z. B. leere Batterie), kann keinen Alarm auslösen. Er verhindert das Einschalten von Abwesend nicht.
 - Alexa-Geräte spielen fremde Töne meist nicht ab. Nutze dafür das Skript bei Alarm.
-- Fehler gefunden oder eine Idee? Schreib ein [Issue](https://github.com/Dingosworld/dingo-alarmpanel/issues).
+- Fehler gefunden oder eine Idee? Schreib ein [Issue](https://github.com/Dingosworld/dingo-home-guard/issues).
 
 ## Für Fortgeschrittene
 
-Die Alarmanlage ist ein normales Alarm-Panel: `alarm_control_panel.dingo_alarmpanel`. Du kannst sie in allen Automationen nutzen.
+Die Alarmanlage ist ein normales Alarm-Panel: `alarm_control_panel.dingo_home_guard`. Du kannst sie in allen Automationen nutzen.
 
 | Dienst | Wirkung |
 |---|---|
-| `dingo_alarmpanel.pause` | Überwachung für die eingestellte Zeit aussetzen |
-| `dingo_alarmpanel.resume` | Pause sofort beenden |
-| `dingo_alarmpanel.cancel` | Countdown vor dem Scharfschalten oder vor dem Alarm abbrechen |
-| `dingo_alarmpanel.lights_off` | Lampen ausschalten, die der Alarm eingeschaltet hat, und das Ergebnis prüfen |
+| `dingo_home_guard.pause` | Überwachung für die eingestellte Zeit aussetzen |
+| `dingo_home_guard.resume` | Pause sofort beenden |
+| `dingo_home_guard.cancel` | Countdown vor dem Scharfschalten oder vor dem Alarm abbrechen |
+| `dingo_home_guard.lights_off` | Lampen ausschalten, die der Alarm eingeschaltet hat, und das Ergebnis prüfen |
 
-- **Ereignis bei Alarm:** `dingo_alarmpanel_triggered`
+- **Ereignis bei Alarm:** `dingo_home_guard_triggered`
 - **Variablen im Alarm-Skript:** `mode`, `mode_name`, `trigger_source`, `trigger_entity`, `message`, `round`
 - **Variablen im Skript beim Moduswechsel:** `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`
 - **Eigener Alarmton:** Datei in den Ordner `www` legen und als `/local/alarm.mp3` eintragen
@@ -176,10 +179,10 @@ Window and door contacts, motion sensors, locks, lights, speakers and phones bec
 - German and English
 
 **Dashboard cards**
-- `custom:dingo-alarmpanel-card`: main card with all controls and settings
-- `custom:dingo-alarmpanel-info-card`: guest card, shows the status and only allows pausing, stopping an alarm and turning off the alarm lights. It hides the other controls but is not an access restriction
-- `custom:dingo-alarmpanel-bar-card`: slim status bar, display only
+- `custom:dingo-home-guard-card`: main card with all controls and settings
+- `custom:dingo-home-guard-info-card`: guest card, shows the status and only allows pausing, stopping an alarm and turning off the alarm lights. It hides the other controls but is not an access restriction
+- `custom:dingo-home-guard-bar-card`: slim status bar, display only
 
-**Installation:** Requires Home Assistant 2025.1 or newer and HACS. Add `https://github.com/Dingosworld/dingo-alarmpanel` as a custom repository (type Integration), download the latest version, restart Home Assistant, then add "Dingo Alarmpanel" under Settings → Devices & services.
+**Installation:** Requires Home Assistant 2025.1 or newer and HACS. Add `https://github.com/Dingosworld/dingo-home-guard` as a custom repository (type Integration), download the latest version, restart Home Assistant, then add "Dingo Home Guard" under Settings → Devices & services.
 
 **Please note:** This is not a certified burglar alarm. It only works while Home Assistant, power and your sensor network are running, and an unavailable sensor cannot trigger an alarm.

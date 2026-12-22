@@ -1,12 +1,12 @@
-"""Konstanten für Dingo Alarmpanel."""
+"""Konstanten für Dingo Home Guard."""
 
 from __future__ import annotations
 
 from typing import Any
 
-DOMAIN = "dingo_alarmpanel"
-NAME = "Dingo Alarmpanel"
-VERSION = "0.13.0"
+DOMAIN = "dingo_home_guard"
+NAME = "Dingo Home Guard"
+VERSION = "0.14.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -69,7 +69,7 @@ CAM_SERVICE = {
     "armed_night": "alarm_arm_night",
 }
 CONF_MODE_SCRIPT = "mode_script"
-SIREN_FILE = "dingo-alarm-siren.wav"
+SIREN_FILE = "dingo-home-guard-siren.wav"
 SIREN_URL = f"/{DOMAIN}/{SIREN_FILE}"
 
 
@@ -94,7 +94,7 @@ def default_options() -> dict[str, Any]:
         CONF_NOTIFY_NIGHT_HOME_ONLY: True,
         CONF_NOTIFY_TTS: False,
         CONF_NOTIFY_MODE: True,
-        CONF_NOTIFY_CHANNEL: "dingo_alarm",
+        CONF_NOTIFY_CHANNEL: "dingo_home_guard",
         CONF_ALARM_SCRIPT: None,
         CONF_REPEAT_SECONDS: 30,
         CONF_MAX_MINUTES: 0,
