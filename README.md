@@ -9,7 +9,7 @@ Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus d
 
 *English below.*
 
-## Stand: Version 0.12.0
+## Stand: Version 0.13.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -43,6 +43,13 @@ show_all_sensors: true
 
 ```yaml
 type: custom:dingo-alarmpanel-info-card
+entity: alarm_control_panel.dingo_alarmpanel
+```
+
+**Schmale Leiste** `custom:dingo-alarmpanel-bar-card` (ab 0.13.0): 60 Pixel hoch, links das Logo, rechts der aktuelle Status mit Countdown, Pause und Alarm. Keine Sensoren, nichts bedienbar. Optional ein eigener Text neben dem Logo.
+
+```yaml
+type: custom:dingo-alarmpanel-bar-card
 entity: alarm_control_panel.dingo_alarmpanel
 ```
 

@@ -18,7 +18,7 @@ const COLORS = {
 const T = {
   de: {
     look: "Aussehen der Karte", look_info: "Überschrift, Logo, Farben",
-    entity: "Alarmpanel", name: "Überschrift (leer = Sicherheit)", show_logo: "Logo im Kopf zeigen",
+    entity: "Alarmpanel", name: "Überschrift (leer = Sicherheit)", bar_name: "Text neben dem Logo (leer = keiner)", show_logo: "Logo im Kopf zeigen", bar_logo: "Logo zeigen",
     show_all_sensors: "Liste aller Sensoren anzeigen", colors: "Farben", reset: "Zurücksetzen",
     color_home: "Home", color_away: "Abwesend", color_night: "Nacht", color_off: "Aus", color_alarm: "Alarm", color_gold: "Akzent",
     alarm_head: "Alarmanlage", alarm_note: "Gilt für die ganze Anlage, egal in welcher Karte du es änderst.",
@@ -87,7 +87,7 @@ const T = {
   },
   en: {
     look: "Card appearance", look_info: "Title, logo, colours",
-    entity: "Alarm panel", name: "Title (empty = Security)", show_logo: "Show logo in the header",
+    entity: "Alarm panel", name: "Title (empty = Security)", bar_name: "Text next to the logo (empty = none)", show_logo: "Show logo in the header", bar_logo: "Show logo",
     show_all_sensors: "Show list of all sensors", colors: "Colours", reset: "Reset",
     color_home: "Home", color_away: "Away", color_night: "Night", color_off: "Off", color_alarm: "Alarm", color_gold: "Accent",
     alarm_head: "Alarm system", alarm_note: "Applies to the whole system, no matter which card you change it in.",
@@ -197,6 +197,11 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
   // Infokarte: nur das Aussehen, keine Alarm-Einstellungen
   get _lookOnly() {
     return false;
+  }
+
+  // Felder, die es bei dieser Karte nicht gibt
+  get _hidden() {
+    return [];
   }
 
   constructor() {
@@ -318,7 +323,7 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
       { name: "name", selector: { text: {} } },
       { name: "show_logo", selector: { boolean: {} } },
       { name: "show_all_sensors", selector: { boolean: {} } },
-    ];
+    ].filter((s) => !this._hidden.includes(s.name));
     const names = schema.map((s) => s.name);
     const section = this._section("look", "mdi:palette", this._t("look"), () => this._t("look_info"), () => {
       const data = { show_logo: true, show_all_sensors: false };
@@ -780,7 +785,18 @@ class DingoAlarmpanelInfoCardEditor extends DingoAlarmpanelCardEditor {
   }
 }
 
+class DingoAlarmpanelBarCardEditor extends DingoAlarmpanelInfoCardEditor {
+  get _hidden() {
+    return ["show_all_sensors"];
+  }
+
+  _t(key, vars) {
+    return super._t({ name: "bar_name", show_logo: "bar_logo" }[key] || key, vars);
+  }
+}
+
 if (!customElements.get("dingo-alarmpanel-card-editor")) {
+  customElements.define("dingo-alarmpanel-bar-card-editor", DingoAlarmpanelBarCardEditor);
   customElements.define("dingo-alarmpanel-info-card-editor", DingoAlarmpanelInfoCardEditor);
   customElements.define("dingo-alarmpanel-card-editor", DingoAlarmpanelCardEditor);
 }

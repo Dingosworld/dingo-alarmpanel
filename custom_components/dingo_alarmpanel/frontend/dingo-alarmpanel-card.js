@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.9.0";
+const CARD_VERSION = "0.10.0";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
@@ -707,9 +707,76 @@ class DingoAlarmpanelInfoCard extends DingoAlarmpanelCard {
   }
 }
 
+// Schmale Leiste: links das Logo, rechts der Status. Reine Anzeige, nichts bedienbar.
+class DingoAlarmpanelBarCard extends DingoAlarmpanelCard {
+  static async getConfigElement() {
+    await DingoAlarmpanelCard.getConfigElement();
+    return document.createElement("dingo-alarmpanel-bar-card-editor");
+  }
+
+  getCardSize() {
+    return 1;
+  }
+
+  getGridOptions() {
+    return { columns: 12, min_columns: 4, rows: "auto" };
+  }
+
+  _status(st) {
+    const a = st.attributes;
+    const base = MODE_OF_STATE[a.base_mode] || MODE_OF_STATE[st.state];
+    const red = this._color("alarm");
+    if (st.state === "triggered")
+      return { text: this._t("alarm_title"), sub: this._t("triggered_by", { n: a.trigger_source || "–" }), icon: BIG_ICONS.alarm, color: red, alarm: true };
+    if (st.state === "pending" && base)
+      return { text: this._t(base), sub: this._t("pending", { s: secondsUntil(a.countdown_until) }), icon: BIG_ICONS.alarm, color: red };
+    if (st.state === "arming") {
+      const mode = MODE_OF_STATE[a.target_mode] || "away";
+      return { text: this._t(mode), sub: this._t("arming", { s: secondsUntil(a.countdown_until) }), icon: BIG_ICONS[mode], color: this._color(mode) };
+    }
+    if (!base) return { text: this._t("unavailable"), sub: "", icon: "mdi:wifi-off", color: "#8C8F96" }; // nie "Aus" vortäuschen
+    const sub = a.paused ? this._t("paused", { t: mmss(secondsUntil(a.pause_until)) }) : "";
+    return { text: this._t(base), sub, icon: BIG_ICONS[base], color: this._color(base) };
+  }
+
+  _render() {
+    if (!this._hass) return;
+    const st = this._hass.states[this._config.entity];
+    const s = st ? this._status(st) : { text: this._t("no_entity"), sub: "", icon: "mdi:alert", color: "#8C8F96" };
+    const logo = this._config.show_logo === false ? "" : `<img src="${esc(this._config.logo || LOGO_URL)}" alt="">`;
+    const name = this._config.name ? `<div class="name">${esc(this._config.name)}</div>` : "";
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display:block; }
+        ha-card { box-sizing:border-box; height:60px; padding:0; overflow:hidden;
+          background: linear-gradient(135deg, #1D2636 0%, #141A26 55%, #0F131B 100%); color:#EDEDED;
+          border:2px solid var(--accent); border-radius:20px; box-shadow:0 0 14px -6px var(--accent); transition: border-color .3s, box-shadow .3s; }
+        .bar { box-sizing:border-box; height:100%; padding:0 16px; display:flex; align-items:center; gap:12px; }
+        ha-card.is-alarm { animation: pulse 1.2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 8px -4px var(--accent); } 50% { box-shadow: 0 0 24px 2px var(--accent); } }
+        img { width:36px; height:36px; flex:none; object-fit:contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+        .name { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+        .state { margin-left:auto; flex:none; max-width:calc(100% - 60px); display:flex; align-items:center; gap:10px; min-width:0; color:var(--accent); }
+        .state ha-icon { --mdc-icon-size:24px; flex:none; }
+        .txt { min-width:0; text-align:right; line-height:1.2; }
+        .txt div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .main { font-size:17px; font-weight:600; }
+        .sub { font-size:12px; color:#C9CBD0; }
+      </style>
+      <ha-card class="${s.alarm ? "is-alarm" : ""}" style="--accent:${s.color};--gold:${this._color("gold")}">
+        <div class="bar">${logo}${name}
+        <div class="state">
+          <div class="txt"><div class="main">${esc(s.text)}</div>${s.sub ? `<div class="sub">${esc(s.sub)}</div>` : ""}</div>
+          <ha-icon icon="${s.icon}"></ha-icon>
+        </div></div>
+      </ha-card>`;
+  }
+}
+
 if (!customElements.get("dingo-alarmpanel-card")) {
   customElements.define("dingo-alarmpanel-card", DingoAlarmpanelCard);
   customElements.define("dingo-alarmpanel-info-card", DingoAlarmpanelInfoCard);
+  customElements.define("dingo-alarmpanel-bar-card", DingoAlarmpanelBarCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "dingo-alarmpanel-card",
@@ -722,6 +789,13 @@ if (!customElements.get("dingo-alarmpanel-card")) {
     type: "dingo-alarmpanel-info-card",
     name: "Dingo Alarmpanel Info",
     description: "Für Gäste: Status sehen, Alarm ausschalten, Pause, Alarmbeleuchtung. Ohne Moduswechsel.",
+    preview: true,
+    documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
+  });
+  window.customCards.push({
+    type: "dingo-alarmpanel-bar-card",
+    name: "Dingo Alarmpanel Leiste",
+    description: "Schmale Leiste: links das Logo, rechts der aktuelle Status. Reine Anzeige.",
     preview: true,
     documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
   });
