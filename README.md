@@ -9,7 +9,7 @@ Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus d
 
 *English below.*
 
-## Stand: Version 0.11.0
+## Stand: Version 0.12.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -37,6 +37,13 @@ Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus d
 type: custom:dingo-alarmpanel-card
 entity: alarm_control_panel.dingo_alarmpanel
 show_all_sensors: true
+```
+
+**Infokarte für Gäste** `custom:dingo-alarmpanel-info-card` (ab 0.12.0): Zeigt Modus, Countdown und offene Sensoren, aber ohne Modusleiste. Bedienen lässt sich nur: die Pause bei Abwesend und Nacht, einen Alarm (oder den Countdown davor) ausschalten, danach steht die Anlage auf Home, und die Alarmbeleuchtung ausschalten. Die Karte blendet die anderen Knöpfe nur aus. Sie ist keine Zugriffssperre: Wer in Home Assistant angemeldet ist, kann die Anlage auch auf anderen Wegen bedienen. Dagegen hilft ein Code.
+
+```yaml
+type: custom:dingo-alarmpanel-info-card
+entity: alarm_control_panel.dingo_alarmpanel
 ```
 
 

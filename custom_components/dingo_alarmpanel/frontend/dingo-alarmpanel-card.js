@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.8.0";
+const CARD_VERSION = "0.9.0";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
@@ -23,7 +23,7 @@ const TEXTS = {
     armed: "scharf", disarmed: "unscharf", alarm: "ALARM", pending_pill: "Eintritt", arming_pill: "schaltet scharf",
     alarm_title: "Alarm!", sensors_armed: "{n} Sensoren scharf", cams_active: "Kameras aktiv", all_off: "Überwachung aus",
     arming: "Scharf in {s} s", pending: "Alarm in {s} s", triggered_by: "{n} ausgelöst", paused: "Pause · noch {t}",
-    tap_home: "Tippen: zurück auf Home", tap_ack: "Tippen zum Quittieren", tap_cancel: "Tippen zum Abbrechen",
+    tap_home: "Tippen: zurück auf Home", tap_ack: "Tippen zum Quittieren", tap_cancel: "Tippen zum Abbrechen", tap_stop: "Tippen: Alarm ausschalten",
     pause_for: "Pause {m} Min", pause_end: "Pause beenden",
     open: "Offen", all_closed: "Alles geschlossen", n_open: "{n} offen",
     all_sensors: "Alle Sensoren", closed: "zu", is_open: "offen", unavailable: "nicht erreichbar",
@@ -52,7 +52,7 @@ const TEXTS = {
     armed: "armed", disarmed: "disarmed", alarm: "ALARM", pending_pill: "entry", arming_pill: "arming",
     alarm_title: "Alarm!", sensors_armed: "{n} sensors armed", cams_active: "Cameras active", all_off: "Monitoring off",
     arming: "Armed in {s} s", pending: "Alarm in {s} s", triggered_by: "{n} triggered", paused: "Paused · {t} left",
-    tap_home: "Tap: back to Home", tap_ack: "Tap to acknowledge", tap_cancel: "Tap to cancel",
+    tap_home: "Tap: back to Home", tap_ack: "Tap to acknowledge", tap_cancel: "Tap to cancel", tap_stop: "Tap: turn off the alarm",
     pause_for: "Pause {m} min", pause_end: "End pause",
     open: "Open", all_closed: "All closed", n_open: "{n} open",
     all_sensors: "All sensors", closed: "closed", is_open: "open", unavailable: "unavailable",
@@ -138,6 +138,11 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._hideLights = false; // Hinweis "Nicht alle Lampen sind aus" ausgeblendet
     this._showAll = false;
     this._lastKey = "";
+  }
+
+  // Infokarte: Status, Alarm ausschalten, Pause und Alarmlampen, aber kein Moduswechsel
+  get _info() {
+    return false;
   }
 
   static getStubConfig(hass) {
@@ -260,6 +265,7 @@ class DingoAlarmpanelCard extends HTMLElement {
 
   _request(action, confirmed = false) {
     const st = this._hass.states[this._config.entity];
+    if (this._info && !["lights_off", "pause", "resume"].includes(action) && this._bigAction(st?.state)?.action !== action) return;
     this._confirmNight = null;
     if (action === "alarm_arm_away") this._hideAway = false;
     if (action === "lights_off") this._hideLights = false;
@@ -315,6 +321,7 @@ class DingoAlarmpanelCard extends HTMLElement {
 
   // Was der große Knopf gerade tut (null = nichts)
   _bigAction(state) {
+    if (this._info) return ["pending", "triggered"].includes(state) ? { action: "alarm_arm_home", hint: "tap_stop" } : null;
     if (state === "arming") return { action: "cancel", hint: "tap_cancel" };
     if (state === "triggered") return { action: "alarm_arm_home", hint: "tap_ack" };
     if (["pending", "armed_away", "armed_night"].includes(state)) return { action: "alarm_arm_home", hint: "tap_home" };
@@ -431,7 +438,7 @@ class DingoAlarmpanelCard extends HTMLElement {
     } else if (triggered) {
       msgBlock = "";
     } else if (blockers.length) {
-      if (!this._hideAway) {
+      if (!this._hideAway && !this._info) {
         const groups = [["close", "mdi:door-open"], ["lock", "mdi:lock-open-variant"], ["unavailable", "mdi:wifi-off"]]
           .map(([act, icon]) => [act, icon, blockers.filter((b) => b.action === act).map((b) => b.name)])
           .filter(([, , names]) => names.length)
@@ -499,7 +506,7 @@ class DingoAlarmpanelCard extends HTMLElement {
           ${codeBlock}
           ${confirmBlock ? "" : msgBlock}
           ${this._lightsBlock(a, state)}
-          <div class="segs">${segs}</div>
+          ${this._info ? "" : `<div class="segs">${segs}</div>`}
           <div class="foot">
             <span class="ostate ${open.length ? "has" : ""}">${esc(openTxt)}</span>
             ${pauseBtn}
@@ -684,13 +691,37 @@ class DingoAlarmpanelCard extends HTMLElement {
   }
 }
 
+// Für Gäste: gleiche Anzeige, aber ohne Modusleiste
+class DingoAlarmpanelInfoCard extends DingoAlarmpanelCard {
+  get _info() {
+    return true;
+  }
+
+  static async getConfigElement() {
+    await DingoAlarmpanelCard.getConfigElement();
+    return document.createElement("dingo-alarmpanel-info-card-editor");
+  }
+
+  getCardSize() {
+    return 5;
+  }
+}
+
 if (!customElements.get("dingo-alarmpanel-card")) {
   customElements.define("dingo-alarmpanel-card", DingoAlarmpanelCard);
+  customElements.define("dingo-alarmpanel-info-card", DingoAlarmpanelInfoCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "dingo-alarmpanel-card",
     name: "Dingo Alarmpanel",
     description: "Steuerung für Dingo Alarmpanel: Modi, Pause, Countdown, Hinweise.",
+    preview: true,
+    documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
+  });
+  window.customCards.push({
+    type: "dingo-alarmpanel-info-card",
+    name: "Dingo Alarmpanel Info",
+    description: "Für Gäste: Status sehen, Alarm ausschalten, Pause, Alarmbeleuchtung. Ohne Moduswechsel.",
     preview: true,
     documentationURL: "https://github.com/Dingosworld/dingo-alarmpanel",
   });

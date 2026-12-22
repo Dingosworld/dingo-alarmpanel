@@ -194,6 +194,11 @@ const entitySel = (domain, extra = {}) => ({ entity: { ...(domain ? { filter: [{
 const num = (min, max, unit, step = 1, mode = "box") => ({ number: { min, max, step, unit_of_measurement: unit, mode } });
 
 class DingoAlarmpanelCardEditor extends HTMLElement {
+  // Infokarte: nur das Aussehen, keine Alarm-Einstellungen
+  get _lookOnly() {
+    return false;
+  }
+
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -231,7 +236,8 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
     this.shadowRoot.append(el("style", {}, CSS), this._look, this._alarm, this._bar);
     await ensureForm();
     this._fillLook();
-    await this._load();
+    if (this._lookOnly) this._alarm.remove();
+    else await this._load();
   }
 
   // -------------------------------------------------------------- Bausteine
@@ -768,6 +774,13 @@ const CSS = `
   }
 `;
 
+class DingoAlarmpanelInfoCardEditor extends DingoAlarmpanelCardEditor {
+  get _lookOnly() {
+    return true;
+  }
+}
+
 if (!customElements.get("dingo-alarmpanel-card-editor")) {
+  customElements.define("dingo-alarmpanel-info-card-editor", DingoAlarmpanelInfoCardEditor);
   customElements.define("dingo-alarmpanel-card-editor", DingoAlarmpanelCardEditor);
 }
