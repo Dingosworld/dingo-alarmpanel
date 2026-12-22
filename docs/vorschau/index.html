@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Vorschau der Karte mit Testdaten (für README-Bilder).
-     Rendern: msedge --headless=new --allow-file-access-from-files --window-size=1600,500 --screenshot=karte.png index.html -->
+     Rendern: msedge --headless=new --allow-file-access-from-files --window-size=1600,500 --screenshot=karte.png index.html
+     Gästekarte: index.html?info (1600,440, gast.png), schmale Leiste: index.html?bar (1600,262, leiste.png) -->
 <html><head><meta charset="utf-8">
 <style>
   body { margin:0; background:#0E0F12; font-family: Roboto, "Segoe UI", system-ui, sans-serif; }
@@ -29,16 +30,34 @@
   ].map(([name, away, night]) => ({ name, away: !!away, night: !!night, open: false, unavailable: false }));
   const soon = (s) => new Date(Date.now() + s * 1000).toISOString();
   const base = { sensor_list: sensors, open_sensors: [], pause_minutes: 10, code_required: false };
-  const cases = [
+  const kind = location.search.slice(1);
+  const infoCases = [
+    ["armed_night", { ...base, base_mode: "armed_night" }, "Nacht"],
+    ["armed_away", { ...base, base_mode: "armed_away", paused: true, pause_until: soon(452) }, "Abwesend mit Pause"],
+    ["triggered", { ...base, base_mode: "armed_away", trigger_source: "Terrasse" }, "Alarm"],
+    ["armed_home", { ...base, base_mode: "armed_home", alarm_lights: [{ entity_id: "light.flur", name: "Flur", unavailable: false }] }, "Nach dem Alarm"],
+  ];
+  const barCases = [
+    ["armed_home", { ...base, base_mode: "armed_home" }, "Home"],
+    ["armed_away", { ...base, base_mode: "armed_away" }, "Abwesend"],
+    ["armed_night", { ...base, base_mode: "armed_night" }, "Nacht"],
+    ["disarmed", { ...base, base_mode: "disarmed" }, "Aus"],
+    ["arming", { ...base, base_mode: "armed_away", target_mode: "armed_away", countdown_until: soon(200) }, "Wird scharf"],
+    ["armed_night", { ...base, base_mode: "armed_night", paused: true, pause_until: soon(452) }, "Pause"],
+    ["pending", { ...base, base_mode: "armed_away", countdown_until: soon(20) }, "Kurz vor dem Alarm"],
+    ["triggered", { ...base, base_mode: "armed_away", trigger_source: "Terrasse" }, "Alarm"],
+  ];
+  const cardCases = [
     ["armed_night", { ...base, base_mode: "armed_night" }, "Nacht"],
     ["armed_away", { ...base, base_mode: "armed_away", paused: true, pause_until: soon(452) }, "Abwesend mit Pause"],
     ["armed_home", { ...base, base_mode: "armed_home", open_sensors: ["Fenster Bad"] }, "Home, ein Fenster offen"],
     ["triggered", { ...base, base_mode: "armed_away", trigger_source: "Terrasse" }, "Alarm"],
   ];
+  const cases = kind === "info" ? infoCases : kind === "bar" ? barCases : cardCases;
   const grid = document.querySelector(".grid");
   for (const [state, attributes, cap] of cases) {
     const wrap = document.createElement("div");
-    const card = document.createElement("dingo-alarmpanel-card");
+    const card = document.createElement("dingo-alarmpanel-" + (kind ? kind + "-card" : "card"));
     card.setConfig({ entity: "alarm_control_panel.dingo_alarmpanel", logo: "../../custom_components/dingo_alarmpanel/brand/icon.png" });
     card.hass = { language: "de", locale: { language: "de" }, states: { "alarm_control_panel.dingo_alarmpanel": { state, attributes, last_updated: state } }, callService: async () => {} };
     wrap.append(card);

@@ -2,36 +2,40 @@
 
 # Dingo Alarmpanel
 
-Universelle Alarmanlage für Home Assistant mit den Modi **Home, Abwesend, Nacht, Aus**.
-Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus der Karte oder unter Geräte & Dienste.
+**Eine Alarmanlage für Home Assistant, aus den Geräten, die du schon hast.**
 
-![Dingo Alarmpanel Karte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/karte.png)
+Fenster- und Türkontakte, Bewegungsmelder, Schlösser, Lampen, Lautsprecher und Handys werden zu einer Alarmanlage. Du stellst alles über die Oberfläche ein, ohne Programmieren.
 
-*English below.*
+*[English version below](#english)*
 
-## Stand: Version 0.13.0
+![Hauptkarte: Nacht, Abwesend mit Pause, Home, Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/karte.png)
 
-- Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
-- **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
-- **Abwesend** lässt sich nur einschalten, wenn alles zu ist. Sonst gibt es eine Meldung mit der Liste.
-- **Nacht** startet nur von Hand. Ist dabei etwas offen oder nicht erreichbar, das nachts überwacht wird, fragt die Karte vorher nach (Ja / Nein). Sie endet optional per Uhrzeit oder Entität (mit Zeitfenster) oder nur per Schalter. Danach geht die Anlage auf Home.
-- Sensoren, die beim Einschalten offen sind, werden erst überwacht, wenn sie geschlossen sind.
-- Wechselt ein Sensor von „nicht erreichbar“ auf „offen“, gibt es keinen Alarm.
-- **Einschaltverzögerung**, **Alarmverzögerung** (getrennt für Abwesend und Nacht) und **Pause**.
-- Optional ein **Code** zum Ausschalten.
-- Ereignis `dingo_alarmpanel_triggered` bei Alarm.
-- **Alarmierung**: gewählte Lichter an, Push an gewählte Handys (nachts optional nur an Anwesende), optional laute Sprachansage (Android), optional eigenes Skript mit den Variablen `mode`, `mode_name`, `trigger_source`, `trigger_entity`, `message`, `round`. Wiederholung in einstellbarem Abstand bis zum Ausschalten oder bis zur Höchstdauer. Beim Ausschalten kommt "Alarm beendet". Optional bekommen gewählte Lautsprecher nach Alarmende (sobald das Alarm-Skript fertig ist) eine feste Lautstärke, z. B. 30 % – wichtig für Alexa, die ihre alte Lautstärke nicht verlässlich meldet.
-- **Lautsprecher**: beliebige media_player spielen bei Alarm einen Ton (eingebauter Sirenenton oder eigene Datei, z. B. `/local/alarm.mp3`) in einstellbarer Lautstärke, danach optional eine Ansage über einen TTS-Dienst. Die alte Lautstärke wird danach wiederhergestellt. Für Alexa-Geräte besser das Skript nutzen.
-- **Kameraüberwachung**: andere Alarmanlagen (z. B. eufy HomeBase) schalten je Modus mit (einstellbar: Nicht ändern, Aus, Zuhause, Abwesend, Nacht; optional mit Code).
-- **Skript beim Moduswechsel** (optional) mit den Variablen `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`.
+**Inhalt:** [So funktioniert es](#so-funktioniert-es) · [Die drei Karten](#die-drei-karten) · [Installation](#installation) · [Einrichten](#einrichten) · [Alle Funktionen](#alle-funktionen-im-überblick) · [Gut zu wissen](#gut-zu-wissen) · [Für Fortgeschrittene](#für-fortgeschrittene)
 
-**Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Ab 0.6.0 mit blauem Kopf, großem Knopf in der Mitte und einer Modusleiste. Der Rand leuchtet in der Modusfarbe, im Alarm rot und pulsierend. Der große Knopf schaltet von Abwesend oder Nacht auf Home, bricht das Einschalten ab und quittiert einen Alarm (danach Home). Dazu Pause, offene Sensoren und Hinweise. Oben links sitzt das Dingo-Logo (im Editor abschaltbar). Überschrift und Farben sind im Karten-Editor änderbar.
+## So funktioniert es
 
-**Einstellungen in der Karte** (ab 0.9.0): "Karte bearbeiten" zeigt alle Einstellungen der Alarmanlage. Sie stehen weiter in der Integration und haben einen eigenen Speichern-Knopf, der Dashboard-Knopf speichert nur das Aussehen. Nur Administratoren können sie sehen und ändern, Codes werden nie angezeigt. Während Countdown, Pause oder Alarm wird nicht gespeichert.
+Du wählst einen von vier Modi:
 
-**Nachricht bei jedem Moduswechsel** (ab 0.10.0): Beim Wechsel auf Aus, Home, Nacht oder Abwesend bekommen alle eingetragenen Handys eine lautlose Nachricht, auch beim automatischen Nachtende. Abschaltbar in den Einstellungen.
+| Modus | Wofür | Was passiert |
+|---|---|---|
+| **Home** | Du bist zu Hause | Türen und Fenster werden nicht überwacht |
+| **Abwesend** | Niemand ist da | Alle Geräte, die du für Abwesend ausgewählt hast, werden überwacht |
+| **Nacht** | Ihr schlaft | Nur die Geräte, die du für die Nacht ausgewählt hast. Das Schlafzimmerfenster darf also offen bleiben |
+| **Aus** | Anlage ausgeschaltet | Nichts wird überwacht |
 
-**Alarmbeleuchtung ausschalten** (ab 0.11.0): Nach dem Alarm zeigt die Karte einen kleinen Knopf, solange Lampen vom Alarm noch an sind. Er schaltet nur die Lampen aus, die der Alarm eingeschaltet hat. Was vorher schon an war, bleibt an. Danach wird jede Lampe geprüft und das Ausschalten bis zu dreimal versucht. Bleibt eine Lampe an oder ist sie nicht erreichbar, nennt die Karte sie beim Namen.
+**Ein Beispiel:** Du gehst aus dem Haus und tippst auf „Abwesend“. Ist noch ein überwachtes Fenster offen, sagt dir die Anlage, welches. Ist alles zu, läuft auf Wunsch ein Countdown, damit du in Ruhe gehen kannst. Danach ist die Anlage scharf.
+
+**Wenn jemand einbricht:** Wird eine überwachte Tür geöffnet, gehen die ausgewählten Lampen an, die Handys bekommen eine Nachricht und die Lautsprecher spielen eine Sirene. Nachricht und Ton wiederholen sich, bis du den Alarm ausschaltest oder die eingestellte Höchstdauer erreicht ist.
+
+**Wenn du nur kurz raus musst:** Mit „Pause“ setzt die Überwachung ein paar Minuten aus und wird danach von selbst wieder scharf.
+
+## Die drei Karten
+
+Alle Karten werden mit der Integration installiert. Du findest sie beim Hinzufügen einer Karte unter „Dingo Alarmpanel“. Der Rand leuchtet in der Farbe des Modus, bei Alarm rot.
+
+### 1. Hauptkarte: alles bedienen
+
+Das Bild ganz oben. Hier schaltest du zwischen den Modi um, startest die Pause und siehst offene Fenster und Türen. Der große Knopf in der Mitte bringt dich von Abwesend oder Nacht zurück auf Home und schaltet einen Alarm aus. Administratoren können im Bearbeitungsmodus der Karte auch die ganze Alarmanlage einstellen.
 
 ```yaml
 type: custom:dingo-alarmpanel-card
@@ -39,34 +43,143 @@ entity: alarm_control_panel.dingo_alarmpanel
 show_all_sensors: true
 ```
 
-**Infokarte für Gäste** `custom:dingo-alarmpanel-info-card` (ab 0.12.0): Zeigt Modus, Countdown und offene Sensoren, aber ohne Modusleiste. Bedienen lässt sich nur: die Pause bei Abwesend und Nacht, einen Alarm (oder den Countdown davor) ausschalten, danach steht die Anlage auf Home, und die Alarmbeleuchtung ausschalten. Die Karte blendet die anderen Knöpfe nur aus. Sie ist keine Zugriffssperre: Wer in Home Assistant angemeldet ist, kann die Anlage auch auf anderen Wegen bedienen. Ein Code schützt dann das Ausschalten und die Pause, auch auf dieser Karte.
+### 2. Gästekarte: ansehen und im Notfall reagieren
+
+![Gästekarte: Nacht, Abwesend mit Pause, Alarm, nach dem Alarm](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/gast.png)
+
+Für Besuch oder Kinder. Die Karte zeigt den Status und offene Sensoren, hat aber keine Modusleiste. Möglich sind nur: Pause starten und beenden, einen Alarm oder den Countdown davor ausschalten und die Alarmbeleuchtung ausschalten.
+
+> Die Karte blendet die übrigen Knöpfe nur aus und ist keine Zugriffssperre. Wer in Home Assistant angemeldet ist, kann die Anlage auch auf anderen Wegen bedienen. Mit einem Code schützt du das Ausschalten und die Pause, auch auf dieser Karte.
 
 ```yaml
 type: custom:dingo-alarmpanel-info-card
 entity: alarm_control_panel.dingo_alarmpanel
 ```
 
-**Schmale Leiste** `custom:dingo-alarmpanel-bar-card` (ab 0.13.0): 60 Pixel hoch, links Logo und Überschrift, rechts der aktuelle Status mit Countdown, Pause und Alarm. Keine Sensoren, nichts bedienbar. Die Überschrift ist änderbar (Standard: Sicherheit).
+### 3. Schmale Leiste: Status auf einen Blick
+
+![Schmale Leiste in allen Zuständen](https://raw.githubusercontent.com/Dingosworld/dingo-alarmpanel/main/docs/vorschau/leiste.png)
+
+Nur 60 Pixel hoch, für die Startseite oder ein Tablet. Sie zeigt Modus, Countdown, Pause und Alarm. Bedienen lässt sich hier nichts.
 
 ```yaml
 type: custom:dingo-alarmpanel-bar-card
 entity: alarm_control_panel.dingo_alarmpanel
+name: Sicherheit
 ```
 
+## Installation
 
-## Dienste
+Du brauchst Home Assistant ab Version 2025.1 und [HACS](https://hacs.xyz).
+
+1. In HACS oben rechts auf die drei Punkte tippen und **Benutzerdefinierte Repositories** öffnen.
+2. `https://github.com/Dingosworld/dingo-alarmpanel` eintragen, Typ **Integration**, hinzufügen.
+3. „Dingo Alarmpanel“ suchen und herunterladen. Das Projekt ist noch in der Vorabphase, wähle die [neueste Version](https://github.com/Dingosworld/dingo-alarmpanel/releases) aus.
+4. Home Assistant neu starten.
+5. **Einstellungen → Geräte & Dienste → Integration hinzufügen** und „Dingo Alarmpanel“ auswählen.
+
+Nach einem Update die Seite im Browser mit Strg+F5 neu laden oder die App neu öffnen.
+
+## Einrichten
+
+Öffne bei der Integration **Konfigurieren** oder bearbeite die Hauptkarte. Am einfachsten geht es in dieser Reihenfolge:
+
+1. **Sensoren und Schlösser** hinzufügen und festlegen, was bei Abwesend und was nachts überwacht wird.
+2. **Handys** eintragen, die eine Nachricht bekommen sollen.
+3. **Lichter und Lautsprecher** für den Alarm auswählen.
+4. **Zeiten** einstellen: Zeit zum Verlassen des Hauses, Zeit zum Ausschalten nach dem Heimkommen, Dauer der Pause.
+5. **Probealarm machen:** Abwesend einschalten, warten, bis die Anlage scharf ist, und eine Tür öffnen. Sag vorher allen Bescheid, es kann laut werden.
+
+## Alle Funktionen im Überblick
+
+**Überwachung**
+- Vier Modi: Home, Abwesend, Nacht, Aus
+- Fenster, Türen, Bewegungsmelder und Schlösser, beliebig viele
+- Pro Gerät einstellbar: bei Abwesend, nachts oder beides
+- Abwesend geht nur, wenn nichts Überwachtes offen ist, sonst kommt eine Liste
+- Schlösser können Pflicht sein: Abwesend geht dann nur, wenn abgeschlossen ist
+- Nacht fragt nach, wenn noch etwas offen oder nicht erreichbar ist
+- Was beim Einschalten der Nacht offen ist, wird überwacht, sobald es geschlossen wurde
+- Weniger Fehlalarme: Meldet sich ein Sensor nach einem Ausfall als „offen“ zurück, gibt es keinen Alarm
+
+**Zeiten und Komfort**
+- Countdown vor dem Scharfschalten
+- Countdown vor dem Alarm, getrennt für Abwesend und Nacht
+- Pause mit automatischem Ende
+- Nacht endet von selbst per Uhrzeit oder Gerät (z. B. Haustür wird aufgeschlossen) oder nur von Hand
+- Optionaler Code zum Ausschalten und Pausieren
+
+**Bei Alarm**
+- Lampen gehen an
+- Nachricht an alle eingetragenen Handys, nachts auf Wunsch nur an Personen, die zu Hause sind
+- Optional laute Sprachansage auf Android-Handys, auch wenn sie lautlos sind
+- Eingebaute Sirene oder eigener Ton über Lautsprecher, dazu optional eine gesprochene Ansage
+- Eigenes Skript, zum Beispiel für Alexa
+- Wiederholung bis zum Ausschalten oder bis zur Höchstdauer
+
+**Nach dem Alarm**
+- Nachricht „Alarm beendet“
+- Lautstärke der Lautsprecher wird zurückgestellt
+- Ein Knopf schaltet nur die Lampen aus, die der Alarm eingeschaltet hat, und prüft, ob sie wirklich aus sind
+
+**Dashboard und mehr**
+- Drei Karten: Hauptkarte, Gästekarte, schmale Leiste
+- Überschrift und Logo der Karten sind einstellbar
+- Alle Einstellungen direkt in der Hauptkarte, nur für Administratoren
+- Lautlose Nachricht bei jedem Moduswechsel, abschaltbar
+- Kamera-Anlagen (z. B. eufy HomeBase) schalten je Modus mit
+- Eigenes Skript bei jedem Moduswechsel
+- Deutsch und Englisch
+
+## Gut zu wissen
+
+- Die Anlage läuft in Home Assistant. Fällt der Server, der Strom oder das Funknetz der Sensoren aus, gibt es keinen Alarm. Sie ersetzt keine zertifizierte Einbruchmeldeanlage.
+- Ein Sensor, der nicht erreichbar ist (z. B. leere Batterie), kann keinen Alarm auslösen. Er verhindert das Einschalten von Abwesend nicht.
+- Alexa-Geräte spielen fremde Töne meist nicht ab. Nutze dafür das Skript bei Alarm.
+- Fehler gefunden oder eine Idee? Schreib ein [Issue](https://github.com/Dingosworld/dingo-alarmpanel/issues).
+
+## Für Fortgeschrittene
+
+Die Alarmanlage ist ein normales Alarm-Panel: `alarm_control_panel.dingo_alarmpanel`. Du kannst sie in allen Automationen nutzen.
 
 | Dienst | Wirkung |
 |---|---|
 | `dingo_alarmpanel.pause` | Überwachung für die eingestellte Zeit aussetzen |
 | `dingo_alarmpanel.resume` | Pause sofort beenden |
-| `dingo_alarmpanel.cancel` | Einschalt- oder Alarmverzögerung abbrechen |
+| `dingo_alarmpanel.cancel` | Countdown vor dem Scharfschalten oder vor dem Alarm abbrechen |
 | `dingo_alarmpanel.lights_off` | Lampen ausschalten, die der Alarm eingeschaltet hat, und das Ergebnis prüfen |
+
+- **Ereignis bei Alarm:** `dingo_alarmpanel_triggered`
+- **Variablen im Alarm-Skript:** `mode`, `mode_name`, `trigger_source`, `trigger_entity`, `message`, `round`
+- **Variablen im Skript beim Moduswechsel:** `old_mode`, `new_mode`, `old_mode_name`, `new_mode_name`
+- **Eigener Alarmton:** Datei in den Ordner `www` legen und als `/local/alarm.mp3` eintragen
 
 ---
 
 ## English
 
-Universal alarm system for Home Assistant with the modes **Home, Away, Night, Off**, configured entirely in the UI.
-Sensors and locks per mode, arming checks, exit and alarm delays, pause, flexible night end, optional code.
-Alerting (lights, phone push with optional loud TTS, speakers with built-in siren, custom script, repeat until disarmed), camera panel sync per mode, a mode-change script and its own dashboard card (blue header with logo, large action button, mode bar, border in mode colour, pulsing red on alarm).
+**An alarm system for Home Assistant, built from the devices you already own.**
+
+Window and door contacts, motion sensors, locks, lights, speakers and phones become one alarm system. Everything is set up in the user interface, no coding needed.
+
+**Modes:** *Home* (nothing monitored), *Away* (everything you selected for Away), *Night* (only what you selected for the night), *Off*.
+
+**Features**
+- Any number of sensors and locks, each monitored in Away, at night or both
+- Away only arms when nothing monitored is open, and locks can be required to be locked
+- Night asks first if something is still open or unavailable
+- Countdown before arming and before the alarm, pause with automatic end, optional code
+- Night can end by time, by a device or only by hand
+- On alarm: lights on, phone notifications, optional loud announcement on Android, siren and speech on speakers, your own script, repeated until turned off or until the maximum duration
+- After the alarm: "alarm ended" message, speaker volume reset, and a button that turns off only the lights the alarm turned on, and checks them
+- Silent notification on every mode change, camera systems switch along, script on mode change
+- German and English
+
+**Dashboard cards**
+- `custom:dingo-alarmpanel-card`: main card with all controls and settings
+- `custom:dingo-alarmpanel-info-card`: guest card, shows the status and only allows pausing, stopping an alarm and turning off the alarm lights. It hides the other controls but is not an access restriction
+- `custom:dingo-alarmpanel-bar-card`: slim status bar, display only
+
+**Installation:** Requires Home Assistant 2025.1 or newer and HACS. Add `https://github.com/Dingosworld/dingo-alarmpanel` as a custom repository (type Integration), download the latest version, restart Home Assistant, then add "Dingo Alarmpanel" under Settings → Devices & services.
+
+**Please note:** This is not a certified burglar alarm. It only works while Home Assistant, power and your sensor network are running, and an unavailable sensor cannot trigger an alarm.
