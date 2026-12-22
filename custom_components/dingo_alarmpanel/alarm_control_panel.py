@@ -310,6 +310,7 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
             "message": self._message_text(),
             "message_key": self._message_key,
             "message_items": list(self._message_items),
+            "away_blockers": self._away_blockers() if self._message_key == "away_blocked" else [],
             "open_sensors": [self._name(e) for e in open_now],
             "open_entities": open_now,
             "unavailable_sensors": [self._name(e) for e in unavailable],
@@ -373,21 +374,29 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
 
     def _away_problems(self) -> list[str]:
         """Was muss vor 'Abwesend' noch erledigt werden?"""
-        problems: dict[str, str] = {}
+        return [
+            self._t(f"item_{b['action']}", name=b["name"]) for b in self._away_blockers()
+        ]
+
+    def _away_blockers(self) -> list[dict[str, str]]:
+        """Geräte, die 'Abwesend' verhindern, mit der nötigen Aktion (close, lock, unavailable)."""
+        blockers: dict[str, str] = {}
         for eid in self._watched(S.ARMED_AWAY):
             if self._is_open(eid):
-                key = "item_lock" if eid.startswith("lock.") else "item_close"
-                problems[eid] = self._t(key, name=self._name(eid))
+                blockers[eid] = "lock" if eid.startswith("lock.") else "close"
         for lock in self._opts.get(CONF_LOCKS, []):
             if not lock.get(KEY_MUST_LOCK):
                 continue
             eid = lock[KEY_ENTITY]
             raw = self._raw(eid)
             if raw in UNKNOWN_STATES:
-                problems[eid] = self._t("item_unavailable", name=self._name(eid))
+                blockers[eid] = "unavailable"
             elif raw != LOCKED_STATE:
-                problems[eid] = self._t("item_lock", name=self._name(eid))
-        return list(problems.values())
+                blockers[eid] = "lock"
+        return [
+            {"entity_id": eid, "name": self._name(eid), "action": action}
+            for eid, action in blockers.items()
+        ]
 
     # --------------------------------------------------------- eigene Dienste
     async def async_pause(self, code: str | None = None) -> None:
@@ -625,6 +634,11 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
             if self._message_key in ("still_open", "pause_over"):
                 rest = [self._name(e) for e in sorted(self._bypassed)]
                 self._set_message(self._message_key if rest else None, rest)
+            elif self._message_key == "away_blocked":
+                rest = self._away_problems()
+                self._set_message("away_blocked" if rest else None, rest)
+                if not rest:
+                    persistent_notification.async_dismiss(self.hass, NOTIFY_ID_REJECTED)
             self.async_write_ha_state()
             return
 

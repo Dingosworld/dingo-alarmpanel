@@ -9,7 +9,7 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
 *English below.*
 
-## Stand: Version 0.8.0
+## Stand: Version 0.8.1
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.

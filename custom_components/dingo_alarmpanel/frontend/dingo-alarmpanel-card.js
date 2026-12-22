@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.5.0";
+const CARD_VERSION = "0.6.0";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
@@ -33,6 +33,12 @@ const TEXTS = {
     night_note: "Was offen ist, wird erst überwacht, wenn es geschlossen wurde.",
     night_closed: "Jetzt ist alles zu.", night_ask_closed: "Auf Nacht schalten?",
     yes: "Ja, einschalten", no: "Nein",
+    away_title: "Abwesend geht noch nicht",
+    away_close: "Bitte schließen", away_lock: "Bitte abschließen", away_unavailable: "Nicht erreichbar",
+    still_open: "Noch offen", pause_over: "Pause vorbei, noch offen", after_close: "Wird erst nach dem Schließen überwacht.",
+    dismiss: "Ausblenden",
+    err_wrong_code: "Falscher Code.", err_pause_not_possible: "Pause geht nur bei Abwesend oder Nacht.",
+    err_nothing_to_cancel: "Gerade läuft kein Countdown.",
     no_entity: "Entität nicht gefunden",
   },
   en: {
@@ -51,6 +57,12 @@ const TEXTS = {
     night_note: "Anything open is only monitored once it has been closed.",
     night_closed: "Everything is closed now.", night_ask_closed: "Switch to Night?",
     yes: "Yes, arm", no: "No",
+    away_title: "Away is not possible yet",
+    away_close: "Please close", away_lock: "Please lock", away_unavailable: "Unavailable",
+    still_open: "Still open", pause_over: "Pause over, still open", after_close: "Only monitored once closed.",
+    dismiss: "Hide",
+    err_wrong_code: "Wrong code.", err_pause_not_possible: "Pause only works in Away or Night.",
+    err_nothing_to_cancel: "There is no countdown running.",
     no_entity: "Entity not found",
   },
 };
@@ -112,6 +124,7 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._codeValue = "";
     this._error = "";
     this._confirmNight = null; // offene Rückfrage: Zustand, in dem gefragt wurde
+    this._hideAway = false; // Hinweis "Abwesend geht noch nicht" ausgeblendet
     this._showAll = false;
     this._lastKey = "";
   }
@@ -238,13 +251,23 @@ class DingoAlarmpanelCard extends HTMLElement {
     if (code) data.code = code;
     this._error = "";
     try {
-      await this._hass.callService(domain, action, data);
+      // letzter Wert false: HA zeigt keine zweite (englische) Meldung, das macht die Karte
+      await this._hass.callService(domain, action, data, undefined, false);
       this._pendingAction = null;
       this._codeValue = "";
     } catch (err) {
-      this._error = err?.message || String(err);
+      this._error = this._errorText(err, action);
     }
     this._render();
+  }
+
+  // HA liefert Fehlertexte immer auf Englisch, deshalb eigene Texte über den Schlüssel
+  _errorText(err, action) {
+    const key = err?.translation_domain === "dingo_alarmpanel" ? err.translation_key : null;
+    const msgKey = this._hass.states[this._config.entity]?.attributes.message_key;
+    if (key === "away_blocked" || (action === "alarm_arm_away" && msgKey === "away_blocked")) return ""; // eigene Liste
+    const own = key ? this._t(`err_${key}`) : "";
+    return own && own !== `err_${key}` ? own : err?.message || String(err);
   }
 
   // Nachts überwachte Geräte, die gerade offen oder nicht erreichbar sind
@@ -256,6 +279,7 @@ class DingoAlarmpanelCard extends HTMLElement {
   _request(action, confirmed = false) {
     const st = this._hass.states[this._config.entity];
     this._confirmNight = null;
+    if (action === "alarm_arm_away") this._hideAway = false;
     if (action === "alarm_arm_night" && !confirmed && this._nightProblems(st).length) {
       this._confirmNight = st.state;
       this._pendingAction = null;
@@ -384,12 +408,43 @@ class DingoAlarmpanelCard extends HTMLElement {
     }
 
     // Hinweise
-    const msg = this._error || (triggered ? "" : a.message);
-    const msgBlock = msg ? `<div class="msg ${this._error ? "err" : ""}">${esc(msg)}</div>` : "";
+    const chipRow = (names) => `<div class="open">${names.map((n) => `<span class="chip strong">${esc(n)}</span>`).join("")}</div>`;
+    const blockers = a.message_key === "away_blocked" ? a.away_blockers || [] : [];
+    let msgBlock = "";
+    let listsOpen = false; // offene Sensoren stehen schon im Hinweis
+    if (this._error) {
+      msgBlock = `<div class="msg err">${esc(this._error)}</div>`;
+    } else if (triggered) {
+      msgBlock = "";
+    } else if (blockers.length) {
+      if (!this._hideAway) {
+        const groups = [["close", "mdi:door-open"], ["lock", "mdi:lock-open-variant"], ["unavailable", "mdi:wifi-off"]]
+          .map(([act, icon]) => [act, icon, blockers.filter((b) => b.action === act).map((b) => b.name)])
+          .filter(([, , names]) => names.length)
+          .map(([act, icon, names]) => `<div class="grp"><div class="glabel"><ha-icon icon="${icon}"></ha-icon>${esc(this._t(`away_${act}`))}</div>${chipRow(names)}</div>`)
+          .join("");
+        msgBlock = `<div class="confirm blocked" role="alert">
+            <div class="ctitle"><ha-icon icon="mdi:shield-alert"></ha-icon><span>${esc(this._t("away_title"))}</span>
+              <button class="close" data-hide="away" title="${esc(this._t("dismiss"))}" aria-label="${esc(this._t("dismiss"))}"><ha-icon icon="mdi:close"></ha-icon></button></div>
+            ${groups}
+          </div>`;
+        listsOpen = true;
+      }
+    } else if (["still_open", "pause_over"].includes(a.message_key) && a.message_items?.length) {
+      msgBlock = `<div class="confirm">
+          <div class="ctitle"><ha-icon icon="mdi:alert"></ha-icon>${esc(this._t(a.message_key))}</div>
+          ${chipRow(a.message_items)}
+          <div class="cnote">${esc(this._t("after_close"))}</div>
+        </div>`;
+    } else if (a.message && a.message_key !== "away_blocked") {
+      msgBlock = `<div class="msg">${esc(a.message)}</div>`;
+    }
 
     // Offene Sensoren als Chips
-    const openBlock = open.length
-      ? `<div class="open">${open.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div>`
+    const inHint = msgBlock && ["still_open", "pause_over"].includes(a.message_key) ? a.message_items || [] : [];
+    const openRest = open.filter((n) => !inHint.includes(n));
+    const openBlock = openRest.length
+      ? `<div class="open">${openRest.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div>`
       : "";
 
     // Alle Sensoren (optional, aufklappbar)
@@ -434,7 +489,7 @@ class DingoAlarmpanelCard extends HTMLElement {
             <span class="ostate ${open.length ? "has" : ""}">${esc(openTxt)}</span>
             ${pauseBtn}
           </div>
-          ${confirmBlock ? "" : openBlock}
+          ${confirmBlock || listsOpen ? "" : openBlock}
           ${allBlock}
         </div>
       </ha-card>`;
@@ -477,6 +532,11 @@ class DingoAlarmpanelCard extends HTMLElement {
         }
       })
     );
+    root.querySelector("[data-hide]")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this._hideAway = true;
+      this._render();
+    });
     const toggle = root.querySelector("[data-toggle]");
     if (toggle)
       toggle.addEventListener("click", (ev) => {
@@ -563,6 +623,14 @@ class DingoAlarmpanelCard extends HTMLElement {
         background: color-mix(in srgb, var(--gold) 10%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); }
       .ctitle { display:flex; align-items:center; gap:8px; font-size: 14px; font-weight: 600; color: var(--gold); }
       .ctitle ha-icon { --mdc-icon-size: 20px; }
+      .blocked { background: rgba(229,72,77,0.10); border-color: rgba(229,72,77,0.45); }
+      .blocked .ctitle { color: #FF8A8E; }
+      .close { margin-left:auto; padding: 4px; border: none; background: none; color: #9A9DA4; display:inline-flex; }
+      .grp { display:flex; flex-direction:column; gap: 6px; }
+      .glabel { display:flex; align-items:center; gap: 6px; font-size: 12.5px; color: #C9CBD0; }
+      .glabel ha-icon { --mdc-icon-size: 16px; color: #9A9DA4; }
+      .chip.strong { font-size: 13px; font-weight: 600; padding: 5px 11px; color: var(--gold);
+        background: color-mix(in srgb, var(--gold) 18%, #16171A); border-color: color-mix(in srgb, var(--gold) 60%, transparent); }
       .cask { font-size: 15px; font-weight: 600; }
       .cnote { font-size: 12px; line-height: 1.4; color: #9A9DA4; }
       .cbtns { display:flex; gap:8px; }
