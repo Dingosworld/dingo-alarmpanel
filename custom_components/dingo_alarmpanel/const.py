@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_alarmpanel"
 NAME = "Dingo Alarmpanel"
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}

@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.4.0";
+const CARD_VERSION = "0.5.0";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {
@@ -29,6 +29,10 @@ const TEXTS = {
     all_sensors: "Alle Sensoren", closed: "zu", is_open: "offen", unavailable: "nicht erreichbar",
     watched_away: "Abwesend", watched_night: "Nacht",
     ok: "OK", back: "Zurück", code_needed: "Bitte Code eingeben",
+    night_open: "Für die Nacht noch offen:", night_ask: "Möchtest du trotzdem auf Nacht schalten?",
+    night_note: "Was offen ist, wird erst überwacht, wenn es geschlossen wurde.",
+    night_closed: "Jetzt ist alles zu.", night_ask_closed: "Auf Nacht schalten?",
+    yes: "Ja, einschalten", no: "Nein",
     no_entity: "Entität nicht gefunden",
   },
   en: {
@@ -43,6 +47,10 @@ const TEXTS = {
     all_sensors: "All sensors", closed: "closed", is_open: "open", unavailable: "unavailable",
     watched_away: "Away", watched_night: "Night",
     ok: "OK", back: "Back", code_needed: "Please enter code",
+    night_open: "Still open for the night:", night_ask: "Switch to Night anyway?",
+    night_note: "Anything open is only monitored once it has been closed.",
+    night_closed: "Everything is closed now.", night_ask_closed: "Switch to Night?",
+    yes: "Yes, arm", no: "No",
     no_entity: "Entity not found",
   },
 };
@@ -103,6 +111,7 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._pendingAction = null; // wartet auf Code
     this._codeValue = "";
     this._error = "";
+    this._confirmNight = null; // offene Rückfrage: Zustand, in dem gefragt wurde
     this._showAll = false;
     this._lastKey = "";
   }
@@ -160,6 +169,8 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._hass = hass;
     const st = hass.states[this._config.entity];
     const key = st ? `${st.state}|${st.last_updated}` : "none";
+    // Modus wurde inzwischen anders geschaltet: Rückfrage ist hinfällig
+    if (this._confirmNight && st?.state !== this._confirmNight) this._confirmNight = null;
     if (key !== this._lastKey) {
       this._lastKey = key;
       this._render();
@@ -236,8 +247,22 @@ class DingoAlarmpanelCard extends HTMLElement {
     this._render();
   }
 
-  _request(action) {
+  // Nachts überwachte Geräte, die gerade offen oder nicht erreichbar sind
+  _nightProblems(st) {
+    const list = Array.isArray(st?.attributes.sensor_list) ? st.attributes.sensor_list : [];
+    return list.filter((s) => s.night && (s.open || s.unavailable));
+  }
+
+  _request(action, confirmed = false) {
     const st = this._hass.states[this._config.entity];
+    this._confirmNight = null;
+    if (action === "alarm_arm_night" && !confirmed && this._nightProblems(st).length) {
+      this._confirmNight = st.state;
+      this._pendingAction = null;
+      this._error = "";
+      this._render();
+      return;
+    }
     if (this._needsCode(st, action)) {
       this._pendingAction = action;
       this._codeValue = "";
@@ -339,6 +364,25 @@ class DingoAlarmpanelCard extends HTMLElement {
          </div>`
       : "";
 
+    // Rückfrage vor Nacht, wenn noch etwas offen ist
+    let confirmBlock = "";
+    if (this._confirmNight) {
+      const problems = this._nightProblems(st);
+      const chips = problems
+        .map((s) => `<span class="chip">${esc(s.name)}${s.unavailable ? ` (${esc(this._t("unavailable"))})` : ""}</span>`)
+        .join("");
+      confirmBlock = `<div class="confirm" role="alertdialog">
+          <div class="ctitle"><ha-icon icon="${problems.length ? "mdi:alert" : "mdi:check-circle"}"></ha-icon>${esc(this._t(problems.length ? "night_open" : "night_closed"))}</div>
+          ${problems.length ? `<div class="open">${chips}</div>` : ""}
+          <div class="cask">${esc(this._t(problems.length ? "night_ask" : "night_ask_closed"))}</div>
+          ${problems.length ? `<div class="cnote">${esc(this._t("night_note"))}</div>` : ""}
+          <div class="cbtns">
+            <button class="action" data-confirm="no">${esc(this._t("no"))}</button>
+            <button class="action yes" data-confirm="yes">${esc(this._t("yes"))}</button>
+          </div>
+        </div>`;
+    }
+
     // Hinweise
     const msg = this._error || (triggered ? "" : a.message);
     const msgBlock = msg ? `<div class="msg ${this._error ? "err" : ""}">${esc(msg)}</div>` : "";
@@ -382,14 +426,15 @@ class DingoAlarmpanelCard extends HTMLElement {
           ${hint}
         </div>
         <div class="body">
+          ${confirmBlock}
           ${codeBlock}
-          ${msgBlock}
+          ${confirmBlock ? "" : msgBlock}
           <div class="segs">${segs}</div>
           <div class="foot">
             <span class="ostate ${open.length ? "has" : ""}">${esc(openTxt)}</span>
             ${pauseBtn}
           </div>
-          ${openBlock}
+          ${confirmBlock ? "" : openBlock}
           ${allBlock}
         </div>
       </ha-card>`;
@@ -403,6 +448,14 @@ class DingoAlarmpanelCard extends HTMLElement {
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this._request(el.dataset.action);
+      })
+    );
+    root.querySelectorAll("[data-confirm]").forEach((el) =>
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._confirmNight = null;
+        if (el.dataset.confirm === "yes") return this._request("alarm_arm_night", true);
+        this._render();
       })
     );
     const input = root.querySelector("#code");
@@ -506,6 +559,15 @@ class DingoAlarmpanelCard extends HTMLElement {
       .code { display:flex; gap:8px; }
       .code input { flex:1; min-width:0; padding: 12px 14px; border-radius: 14px;
         border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.25); color:#F5F5F5; font-size: 16px; }
+      .confirm { display:flex; flex-direction:column; gap:10px; padding: 14px; border-radius: 16px;
+        background: color-mix(in srgb, var(--gold) 10%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+      .ctitle { display:flex; align-items:center; gap:8px; font-size: 14px; font-weight: 600; color: var(--gold); }
+      .ctitle ha-icon { --mdc-icon-size: 20px; }
+      .cask { font-size: 15px; font-weight: 600; }
+      .cnote { font-size: 12px; line-height: 1.4; color: #9A9DA4; }
+      .cbtns { display:flex; gap:8px; }
+      .cbtns .action { flex:1; padding: 12px 8px; }
+      .action.yes { background: var(--gold); border-color: var(--gold); color: #16171A; }
       .msg { font-size: 13px; line-height: 1.4; color: #E8C27A; padding: 10px 14px; border-radius: 14px;
         background: rgba(232,176,75,0.10); border: 1px solid rgba(232,176,75,0.30); }
       .msg.err { color: #FFB4B4; background: rgba(229,72,77,0.12); border-color: rgba(229,72,77,0.4); }

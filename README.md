@@ -9,12 +9,12 @@ Alles wird im Backend eingestellt, nichts ist fest verdrahtet.
 
 *English below.*
 
-## Stand: Version 0.7.0
+## Stand: Version 0.8.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
 - **Abwesend** lässt sich nur einschalten, wenn alles zu ist. Sonst gibt es eine Meldung mit der Liste.
-- **Nacht** startet nur von Hand. Sie endet optional per Uhrzeit oder Entität (mit Zeitfenster) oder nur per Schalter. Danach geht die Anlage auf Home.
+- **Nacht** startet nur von Hand. Ist dabei etwas offen oder nicht erreichbar, das nachts überwacht wird, fragt die Karte vorher nach (Ja / Nein). Sie endet optional per Uhrzeit oder Entität (mit Zeitfenster) oder nur per Schalter. Danach geht die Anlage auf Home.
 - Sensoren, die beim Einschalten offen sind, werden erst überwacht, wenn sie geschlossen sind.
 - Wechselt ein Sensor von „nicht erreichbar“ auf „offen“, gibt es keinen Alarm.
 - **Einschaltverzögerung**, **Alarmverzögerung** (getrennt für Abwesend und Nacht) und **Pause**.
