@@ -36,6 +36,7 @@ const T = {
     phones_help: "Mit einer Person bekommt das Handy nachts nur eine Nachricht, wenn sie zu Hause ist.",
     add_phone: "Handy hinzufügen", no_person: "Keine Person",
     notify_night_home_only: "Nachts nur an Personen, die zu Hause sind",
+    notify_mode_change: "Lautlose Nachricht bei jedem Moduswechsel", notify_mode_change_h: "Bei Aus, Home, Nacht und Abwesend, an alle Handys.",
     notify_tts: "Laute Sprachansage auf dem Handy (Android)", notify_tts_h: "Auch im Lautlos-Modus.",
     notify_channel: "Android-Benachrichtigungskanal", notify_channel_h: "Ton und Wichtigkeit stellst du am Handy ein.",
 
@@ -104,6 +105,7 @@ const T = {
     phones_help: "With a person set, the phone is only notified at night when that person is home.",
     add_phone: "Add phone", no_person: "No person",
     notify_night_home_only: "At night only notify people who are home",
+    notify_mode_change: "Silent message on every mode change", notify_mode_change_h: "For Off, Home, Night and Away, to all phones.",
     notify_tts: "Loud voice message on the phone (Android)", notify_tts_h: "Even in silent mode.",
     notify_channel: "Android notification channel", notify_channel_h: "Set sound and importance on the phone.",
 
@@ -664,6 +666,7 @@ class DingoAlarmpanelCardEditor extends HTMLElement {
       table,
       add,
       this._draftForm([
+        { name: "notify_mode_change", selector: { boolean: {} } },
         { name: "notify_night_home_only", selector: { boolean: {} } },
         { name: "notify_tts", selector: { boolean: {} } },
         { name: "notify_channel", selector: { text: {} } },

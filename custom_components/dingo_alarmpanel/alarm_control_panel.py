@@ -458,6 +458,9 @@ class DingoAlarmPanel(AlarmControlPanelEntity, RestoreEntity):
                 self._set_message("still_open", [self._name(e) for e in sorted(self._bypassed)])
         if mode != S.ARMED_AWAY:
             persistent_notification.async_dismiss(self.hass, NOTIFY_ID_REJECTED)
+        if old_mode != mode:
+            still_open = [self._name(e) for e in sorted(self._bypassed)]
+            self.hass.async_create_task(self._alerter.async_notify_mode(mode.value, still_open))
         self.async_write_ha_state()
 
     @callback

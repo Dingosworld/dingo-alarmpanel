@@ -133,6 +133,7 @@
           "max_minutes": "Maximum duration (0 = until turned off)",
           "notify_night_home_only": "At night only notify people who are home",
           "notify_tts": "Loud voice message on the phone (Android)",
+          "notify_mode_change": "Silent message on every mode change",
           "notify_channel": "Android notification channel",
           "reset_speakers": "Reset speakers after the alarm",
           "reset_volume": "Volume after the alarm"

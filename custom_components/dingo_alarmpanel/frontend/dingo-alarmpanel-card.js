@@ -4,7 +4,7 @@
  * Wird von der Integration automatisch geladen (kein extra Download).
  */
 
-const CARD_VERSION = "0.7.0";
+const CARD_VERSION = "0.7.1";
 const LOGO_URL = "/dingo_alarmpanel/logo.png";
 
 const DEFAULT_COLORS = {

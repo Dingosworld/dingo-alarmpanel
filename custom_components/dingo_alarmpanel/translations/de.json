@@ -133,6 +133,7 @@
           "max_minutes": "Höchstdauer (0 = bis zum Ausschalten)",
           "notify_night_home_only": "Nachts nur an Personen, die zu Hause sind",
           "notify_tts": "Laute Sprachansage auf dem Handy (Android)",
+          "notify_mode_change": "Lautlose Nachricht bei jedem Moduswechsel",
           "notify_channel": "Android-Benachrichtigungskanal",
           "reset_speakers": "Lautsprecher nach dem Alarm zurückstellen",
           "reset_volume": "Lautstärke nach dem Alarm"

@@ -25,6 +25,7 @@ from .const import (
     CONF_LIGHTS,
     CONF_NOTIFY,
     CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_MODE,
     CONF_NOTIFY_NIGHT_HOME_ONLY,
     CONF_NOTIFY_TTS,
     CONF_SOUND,
@@ -37,6 +38,7 @@ from .const import (
     NAME,
     NOTIFY_ID_ALARM,
     PUSH_TAG,
+    PUSH_TAG_MODE,
     SIREN_URL,
     text,
 )
@@ -272,6 +274,39 @@ class Alerter:
         )
 
     # ------------------------------------------------------------ Moduswechsel
+    async def async_notify_mode(self, mode: str, still_open: list[str]) -> None:
+        """Lautlose Nachricht an alle Handys: Der Modus hat gewechselt."""
+        if not self.opts.get(CONF_NOTIFY_MODE, True):
+            return
+        message = self._t(f"mode_text_{mode}")
+        if still_open:
+            message += " " + self._t("mode_still_open", items=", ".join(still_open))
+        for item in self.opts.get(CONF_NOTIFY) or []:
+            target = item.get(KEY_SERVICE)
+            if not target:
+                continue
+            domain, _, service = target.partition(".")
+            if not service:
+                domain, service = "notify", target
+            await self._call(
+                domain,
+                service,
+                {
+                    "title": self._t("mode_title", mode=self._t(f"mode_{mode}")),
+                    "message": message,
+                    "data": {
+                        "tag": PUSH_TAG_MODE,
+                        # Android: sofort zustellen, eigener Kanal ohne Ton
+                        "priority": "high",
+                        "ttl": 0,
+                        "channel": self._t("mode_channel"),
+                        "importance": "low",
+                        # iPhone: ohne Ton
+                        "push": {"sound": "none"},
+                    },
+                },
+            )
+
     async def async_mode_changed(self, old_mode: str, new_mode: str) -> None:
         """Kamera-Anlagen mitschalten und optionales Skript starten."""
         target = {

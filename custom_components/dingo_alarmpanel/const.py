@@ -6,7 +6,7 @@ from typing import Any
 
 DOMAIN = "dingo_alarmpanel"
 NAME = "Dingo Alarmpanel"
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 
 # --- Einstellungen (Optionen des Eintrags) ---------------------------------
 CONF_SENSORS = "sensors"  # Liste: {entity_id, away, night}
@@ -41,6 +41,7 @@ KEY_PERSON = "person"
 CONF_NOTIFY_NIGHT_HOME_ONLY = "notify_night_home_only"
 CONF_NOTIFY_TTS = "notify_tts"
 CONF_NOTIFY_CHANNEL = "notify_channel"
+CONF_NOTIFY_MODE = "notify_mode_change"  # lautlose Nachricht bei jedem Moduswechsel
 CONF_ALARM_SCRIPT = "alarm_script"
 CONF_REPEAT_SECONDS = "repeat_seconds"
 CONF_MAX_MINUTES = "max_minutes"
@@ -92,6 +93,7 @@ def default_options() -> dict[str, Any]:
         CONF_NOTIFY: [],
         CONF_NOTIFY_NIGHT_HOME_ONLY: True,
         CONF_NOTIFY_TTS: False,
+        CONF_NOTIFY_MODE: True,
         CONF_NOTIFY_CHANNEL: "dingo_alarm",
         CONF_ALARM_SCRIPT: None,
         CONF_REPEAT_SECONDS: 30,
@@ -128,6 +130,7 @@ SERVICE_CANCEL = "cancel"
 NOTIFY_ID_REJECTED = f"{DOMAIN}_rejected"
 NOTIFY_ID_ALARM = f"{DOMAIN}_alarm"
 PUSH_TAG = DOMAIN
+PUSH_TAG_MODE = f"{DOMAIN}_mode"  # eigener Tag: überschreibt nie eine Alarm-Meldung
 
 # --- Texte für Hinweise (Sprache folgt der HA-Systemsprache) ------------------
 MESSAGES: dict[str, dict[str, str]] = {
@@ -145,6 +148,13 @@ MESSAGES: dict[str, dict[str, str]] = {
         "push_tts": "Achtung Einbruchalarm! {name} wurde geöffnet!",
         "push_end_title": "✅ Alarm beendet",
         "push_end_message": "Der Alarm wurde ausgeschaltet.",
+        "mode_title": "Alarmanlage: {mode}",
+        "mode_text_armed_away": "Die Überwachung ist aktiv.",
+        "mode_text_armed_night": "Die Nachtüberwachung ist aktiv.",
+        "mode_text_armed_home": "Türen und Fenster werden nicht überwacht.",
+        "mode_text_disarmed": "Die Alarmanlage ist ausgeschaltet.",
+        "mode_still_open": "Noch offen: {items}",
+        "mode_channel": "Alarmanlage Status",
         "mode_armed_away": "Abwesend",
         "mode_armed_night": "Nacht",
         "mode_armed_home": "Home",
@@ -164,6 +174,13 @@ MESSAGES: dict[str, dict[str, str]] = {
         "push_tts": "Attention, burglary alarm! {name} was opened!",
         "push_end_title": "✅ Alarm ended",
         "push_end_message": "The alarm was turned off.",
+        "mode_title": "Alarm system: {mode}",
+        "mode_text_armed_away": "Monitoring is active.",
+        "mode_text_armed_night": "Night monitoring is active.",
+        "mode_text_armed_home": "Doors and windows are not monitored.",
+        "mode_text_disarmed": "The alarm system is off.",
+        "mode_still_open": "Still open: {items}",
+        "mode_channel": "Alarm system status",
         "mode_armed_away": "Away",
         "mode_armed_night": "Night",
         "mode_armed_home": "Home",

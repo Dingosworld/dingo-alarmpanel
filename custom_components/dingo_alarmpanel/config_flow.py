@@ -52,6 +52,7 @@ from .const import (
     CONF_MAX_MINUTES,
     CONF_NOTIFY,
     CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_MODE,
     CONF_NOTIFY_NIGHT_HOME_ONLY,
     CONF_NOTIFY_TTS,
     CONF_REPEAT_SECONDS,
@@ -385,6 +386,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
             self.opts[CONF_RESET_VOLUME] = int(user_input[CONF_RESET_VOLUME])
             self.opts[CONF_NOTIFY_NIGHT_HOME_ONLY] = bool(user_input.get(CONF_NOTIFY_NIGHT_HOME_ONLY))
             self.opts[CONF_NOTIFY_TTS] = bool(user_input.get(CONF_NOTIFY_TTS))
+            self.opts[CONF_NOTIFY_MODE] = bool(user_input.get(CONF_NOTIFY_MODE))
             self.opts[CONF_NOTIFY_CHANNEL] = str(user_input.get(CONF_NOTIFY_CHANNEL) or "dingo_alarm").strip()
             return await self.async_step_init()
         schema = vol.Schema(
@@ -396,6 +398,7 @@ class DingoAlarmpanelOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(CONF_NOTIFY_NIGHT_HOME_ONLY): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_TTS): BooleanSelector(),
+                vol.Required(CONF_NOTIFY_MODE): BooleanSelector(),
                 vol.Required(CONF_NOTIFY_CHANNEL): TextSelector(),
                 vol.Optional(CONF_RESET_SPEAKERS): EntitySelector(
                     EntitySelectorConfig(domain="media_player", multiple=True)

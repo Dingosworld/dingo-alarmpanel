@@ -9,7 +9,7 @@ Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus d
 
 *English below.*
 
-## Stand: Version 0.9.0
+## Stand: Version 0.10.0
 
 - Ein Alarm-Panel `alarm_control_panel.dingo_alarmpanel` mit den HA-Standardmodi.
 - **Sensoren** (Fenster, Türen, Bewegung) und **Schlösser** frei hinzufügen. Pro Gerät: bei Abwesend überwachen, nachts überwachen. Schlösser zusätzlich: muss für Abwesend verschlossen sein.
@@ -28,6 +28,8 @@ Alles ist einstellbar, nichts ist fest verdrahtet: direkt im Bearbeitungsmodus d
 **Dashboard-Karte** `custom:dingo-alarmpanel-card` (ab 0.2.0): wird automatisch geladen, im Karten-Dialog unter "Dingo Alarmpanel" zu finden. Ab 0.6.0 mit blauem Kopf, großem Knopf in der Mitte und einer Modusleiste. Der Rand leuchtet in der Modusfarbe, im Alarm rot und pulsierend. Der große Knopf schaltet von Abwesend oder Nacht auf Home, bricht das Einschalten ab und quittiert einen Alarm (danach Home). Dazu Pause, offene Sensoren und Hinweise. Oben links sitzt das Dingo-Logo (im Editor abschaltbar). Überschrift und Farben sind im Karten-Editor änderbar.
 
 **Einstellungen in der Karte** (ab 0.9.0): "Karte bearbeiten" zeigt alle Einstellungen der Alarmanlage. Sie stehen weiter in der Integration und haben einen eigenen Speichern-Knopf, der Dashboard-Knopf speichert nur das Aussehen. Nur Administratoren können sie sehen und ändern, Codes werden nie angezeigt. Während Countdown, Pause oder Alarm wird nicht gespeichert.
+
+**Nachricht bei jedem Moduswechsel** (ab 0.10.0): Beim Wechsel auf Aus, Home, Nacht oder Abwesend bekommen alle eingetragenen Handys eine lautlose Nachricht, auch beim automatischen Nachtende. Abschaltbar in den Einstellungen.
 
 ```yaml
 type: custom:dingo-alarmpanel-card
