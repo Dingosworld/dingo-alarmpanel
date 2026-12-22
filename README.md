@@ -46,7 +46,7 @@ type: custom:dingo-alarmpanel-info-card
 entity: alarm_control_panel.dingo_alarmpanel
 ```
 
-**Schmale Leiste** `custom:dingo-alarmpanel-bar-card` (ab 0.13.0): 60 Pixel hoch, links das Logo, rechts der aktuelle Status mit Countdown, Pause und Alarm. Keine Sensoren, nichts bedienbar. Optional ein eigener Text neben dem Logo.
+**Schmale Leiste** `custom:dingo-alarmpanel-bar-card` (ab 0.13.0): 60 Pixel hoch, links Logo und Überschrift, rechts der aktuelle Status mit Countdown, Pause und Alarm. Keine Sensoren, nichts bedienbar. Die Überschrift ist änderbar (Standard: Sicherheit).
 
 ```yaml
 type: custom:dingo-alarmpanel-bar-card

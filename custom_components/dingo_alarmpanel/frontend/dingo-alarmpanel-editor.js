@@ -18,7 +18,7 @@ const COLORS = {
 const T = {
   de: {
     look: "Aussehen der Karte", look_info: "Überschrift, Logo, Farben",
-    entity: "Alarmpanel", name: "Überschrift (leer = Sicherheit)", bar_name: "Text neben dem Logo (leer = keiner)", show_logo: "Logo im Kopf zeigen", bar_logo: "Logo zeigen",
+    entity: "Alarmpanel", name: "Überschrift (leer = Sicherheit)", show_logo: "Logo im Kopf zeigen", bar_logo: "Logo zeigen",
     show_all_sensors: "Liste aller Sensoren anzeigen", colors: "Farben", reset: "Zurücksetzen",
     color_home: "Home", color_away: "Abwesend", color_night: "Nacht", color_off: "Aus", color_alarm: "Alarm", color_gold: "Akzent",
     alarm_head: "Alarmanlage", alarm_note: "Gilt für die ganze Anlage, egal in welcher Karte du es änderst.",
@@ -87,7 +87,7 @@ const T = {
   },
   en: {
     look: "Card appearance", look_info: "Title, logo, colours",
-    entity: "Alarm panel", name: "Title (empty = Security)", bar_name: "Text next to the logo (empty = none)", show_logo: "Show logo in the header", bar_logo: "Show logo",
+    entity: "Alarm panel", name: "Title (empty = Security)", show_logo: "Show logo in the header", bar_logo: "Show logo",
     show_all_sensors: "Show list of all sensors", colors: "Colours", reset: "Reset",
     color_home: "Home", color_away: "Away", color_night: "Night", color_off: "Off", color_alarm: "Alarm", color_gold: "Accent",
     alarm_head: "Alarm system", alarm_note: "Applies to the whole system, no matter which card you change it in.",
@@ -791,7 +791,7 @@ class DingoAlarmpanelBarCardEditor extends DingoAlarmpanelInfoCardEditor {
   }
 
   _t(key, vars) {
-    return super._t({ name: "bar_name", show_logo: "bar_logo" }[key] || key, vars);
+    return super._t({ show_logo: "bar_logo" }[key] || key, vars);
   }
 }
 

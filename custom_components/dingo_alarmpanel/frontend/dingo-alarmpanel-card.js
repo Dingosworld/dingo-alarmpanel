@@ -744,7 +744,7 @@ class DingoAlarmpanelBarCard extends DingoAlarmpanelCard {
     const st = this._hass.states[this._config.entity];
     const s = st ? this._status(st) : { text: this._t("no_entity"), sub: "", icon: "mdi:alert", color: "#8C8F96" };
     const logo = this._config.show_logo === false ? "" : `<img src="${esc(this._config.logo || LOGO_URL)}" alt="">`;
-    const name = this._config.name ? `<div class="name">${esc(this._config.name)}</div>` : "";
+    const name = `<div class="name">${esc(this._config.name || this._t("title"))}</div>`;
     this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; }
